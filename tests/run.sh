@@ -50,6 +50,8 @@ hook() {
 	printf '%s' "$json" | CLAUDE_PROJECT_DIR=$PWD bash "$HOOKS/$script"
 }
 g() { git -c user.name=t -c user.email=t@example.invalid "$@"; }
+# Godot 4.7's own new-script template (Node: Default), as the editor writes it.
+GODOT_TEMPLATE_GD=$'extends Node\n\n\n# Called when the node enters the scene tree for the first time.\nfunc _ready() -> void:\n\tpass # Replace with function body.\n\n\n# Called every frame. \'delta\' is the elapsed time since the previous frame.\nfunc _process(delta: float) -> void:\n\tpass\n'
 
 echo "== static"
 for f in "$HOOKS"/*.sh "$KIT_TEMPLATES"/tools/dev.sh "$KIT_TEMPLATES"/dot-githooks/{pre-commit,commit-msg,pre-push,lib.sh} "$0"; do
@@ -118,6 +120,10 @@ near=$(for f in "$KIT_TEMPLATES"/dot-claude/rules/*.md; do
 	[ "$n" -le 2850 ] || echo "${f##*/}: $n characters"
 done)
 [ -z "$near" ] && ok "no rule template starts within 5% of its budget" || bad "rule templates at or near their 3,000 budget" "$near"
+# Text a hook adds to Claude's context states facts: the hooks docs warn that text framed as
+# out-of-band commands can trip Claude's prompt-injection defences.
+cmd=$(grep -nE '[Ss]uggest |[Tt]ell the user|[Oo]ffer to|never discard|NOT a fetch|Fix the ones' "$HOOKS/session-start.sh" "$HOOKS/gd-format-lint.sh" "$HOOKS/prompt-reminder.sh")
+[ -z "$cmd" ] && ok "the start card and lint context state facts, not commands" || bad "hook context worded as commands" "$cmd"
 # godot-sourcing's eval fixtures build a project from scratch: they must run in an empty folder.
 for f in "$SOURCING"/evals/*/fixture.sh "$SOURCING"/evals/lib/*.sh; do
 	expect 0 "bash -n ${f#"$REPO"/}" bash -n "$f"
@@ -166,6 +172,23 @@ rm -rf .claude/worktrees
 expect_out 'not needed yet' "conform matches, first-use homes not asked for" tools/dev.sh conform
 expect 0 "conform exit code" tools/dev.sh conform
 expect 0 "tidy" tools/dev.sh tidy
+printf 'extends Node\n' >kept.gd
+printf 'uid://kept\n' >kept.gd.uid
+printf 'uid://gone\n' >gone.gd.uid
+printf 'extends Node\n' >deleted.gd
+printf 'uid://deleted\n' >deleted.gd.uid
+g add deleted.gd deleted.gd.uid && g commit -qm deleted --no-verify
+rm deleted.gd
+out=$(tools/dev.sh tidy)
+printf '%s' "$out" | sed -n '/whose script or shader is gone/,/^[^ ]/p' | grep -qx '  gone.gd.uid' &&
+	printf '%s' "$out" | sed -n '/whose script or shader is gone/,/^[^ ]/p' | grep -qx '  deleted.gd.uid' &&
+	ok "tidy lists a .uid whose file is gone, tracked or not" || bad "tidy missed an orphan .uid" "$out"
+printf '%s' "$out" | sed -n '/^Not in git yet/,/^[^ ]/p' | grep -q 'gone.gd.uid' &&
+	bad "tidy says to commit an orphan .uid" "$out" || ok "and doesn't ask to commit it"
+printf '%s' "$out" | grep -q 'kept.gd.uid' && printf '%s' "$out" | sed -n '/whose script or shader is gone/,/^[^ ]/p' | grep -q kept &&
+	bad "tidy calls a .uid with its script an orphan" "$out" || ok "a .uid beside its script is not an orphan"
+g rm -q deleted.gd.uid && g commit -qm 'drop orphan' --no-verify
+rm -f kept.gd kept.gd.uid gone.gd.uid
 
 F=$WORK/fresh
 mkdir -p "$F"
@@ -290,6 +313,29 @@ rm edited.gd .godot/godot-accel-touched
 printf 'extends Node2D\nfunc bad_Name() -> void:\n\tpass\n' >lintfail.gd
 expect 2 "lint hook reports a lint failure" hook gd-format-lint.sh "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$P/lintfail.gd\"}}"
 rm lintfail.gd .godot/godot-accel-touched*
+hook shell-stamp.sh '{"tool_input":{"command":"x"}}'
+sleep 1
+printf 'extends Node\nfunc broken(\n' >unparsed.gd
+printf 'extends Node2D\nfunc bad_Name() -> void:\n\tpass\n' >named.gd
+printf 'extends Node2D\n' >fine.gd
+out=$(hook gd-format-lint.sh '{"tool_name":"Bash","tool_input":{"command":"x"}}' 2>&1)
+printf '%s' "$out" | grep -q 'unparsed.gd' && printf '%s' "$out" | grep -q 'named.gd' &&
+	ok "lint after a shell command reports every file, past one that doesn't parse" || bad "lint stopped at a file that doesn't parse" "$out"
+printf '%s' "$out" | grep -qE 'Fix |tell the user' && bad "lint context worded as a command" "$out" || ok "and states it as a fact"
+# A stand-in gdtoolkit (the hook puts \$HOME/.local/bin first) counts its calls.
+FH=$WORK/fakehome
+mkdir -p "$FH/.local/bin"
+printf '#!/bin/sh\necho call >>"%s/calls"\nexit 0\n' "$FH" >"$FH/.local/bin/gdlint"
+printf '#!/bin/sh\nexit 0\n' >"$FH/.local/bin/gdformat"
+chmod +x "$FH/.local/bin/gdlint" "$FH/.local/bin/gdformat"
+printf '%s' '{"tool_name":"Bash","tool_input":{"command":"x"}}' | HOME=$FH CLAUDE_PROJECT_DIR=$PWD bash "$HOOKS/gd-format-lint.sh" >/dev/null 2>&1
+[ "$(wc -l <"$FH/calls" 2>/dev/null)" = 1 ] && ok "three changed scripts, one gdlint call" || bad "gdlint calls for three scripts: $(wc -l <"$FH/calls" 2>/dev/null)"
+rm -rf "$FH" unparsed.gd named.gd fine.gd .godot/godot-accel-touched*
+# 10: Godot's own new-script template passes lint, and pre-commit formats it.
+printf '%s' "$GODOT_TEMPLATE_GD" >made_in_editor.gd
+expect 0 "Godot's new-script template passes lint (the project's gdlintrc)" gdlint made_in_editor.gd
+expect 1 "without the gdlintrc it would fail (unused delta)" sh -c 'cd "$1" && gdlint "$2"' _ "$WORK" "$P/made_in_editor.gd"
+rm made_in_editor.gd
 expect_out 'Session start' "session-start card" hook session-start.sh '{}'
 expect_out 'Kit templates' "session-start names the templates folder" hook session-start.sh '{}'
 if hook session-start.sh '{}' | grep -q "lacks the kit's deny rules"; then bad "session-start: settings flagged though they have the deny rules"; else ok "session-start: settings have the deny rules"; fi
@@ -299,9 +345,9 @@ git checkout -q .claude/settings.json
 cp .claude/godot-accel/kit-version "$WORK/kit-version.bak"
 kitv=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$PLUGIN/.claude-plugin/plugin.json" | head -1)
 echo "0.0.1" >.claude/godot-accel/kit-version
-expect_out 'Suggest /godot-accel:update' "session-start: an older project suggests update" hook session-start.sh '{}'
+expect_out 'on kit 0.0.1; the plugin is .*/godot-accel:update brings' "session-start: an older project is told update exists" hook session-start.sh '{}'
 echo "${kitv}-beta.1" >.claude/godot-accel/kit-version
-expect_out 'Suggest /godot-accel:update' "session-start: a pre-release stamp is older than its release" hook session-start.sh '{}'
+expect_out '/godot-accel:update brings' "session-start: a pre-release stamp is older than its release" hook session-start.sh '{}'
 cp "$WORK/kit-version.bak" .claude/godot-accel/kit-version
 
 # A worktree session (the desktop app's, EnterWorktree): Claude Code keeps CLAUDE_PROJECT_DIR on
@@ -344,6 +390,21 @@ git add docs/known-bugs.md
 expect 0 "pre-commit only warns for a doc not read every session" .githooks/pre-commit
 expect_out 'warning: docs/known-bugs.md' "and says so" .githooks/pre-commit
 git checkout -q HEAD -- docs/known-bugs.md
+printf '%s' "$GODOT_TEMPLATE_GD" >made_in_editor.gd
+git add made_in_editor.gd
+expect 0 "pre-commit takes Godot's new-script template" .githooks/pre-commit
+git diff --cached -- made_in_editor.gd | grep -qF '+	pass  # Replace with function body.' &&
+	ok "and formats it in the commit" || bad "pre-commit didn't stage the formatted file" "$(git diff --cached -- made_in_editor.gd)"
+git diff --quiet -- made_in_editor.gd && ok "the formatted file and its staged copy agree" || bad "working copy and index differ after formatting"
+git reset -q
+printf '%s' "$GODOT_TEMPLATE_GD" >made_in_editor.gd
+git add made_in_editor.gd
+printf '\n# not staged\n' >>made_in_editor.gd
+expect 1 "pre-commit refuses unformatted GDScript that has unstaged changes" .githooks/pre-commit
+git diff --cached -- made_in_editor.gd | grep -qF '+	pass # Replace' &&
+	ok "and leaves it as its author staged it" || bad "pre-commit changed a partly staged file" "$(git diff --cached -- made_in_editor.gd)"
+git reset -q
+rm made_in_editor.gd
 mkdir -p addons/third
 printf 'extends Node\nfunc Bad_Name():\n  pass\n' >addons/third/x.gd
 git add -f addons/third/x.gd
@@ -390,6 +451,20 @@ rm game/lintme.gd
 git add -f game/addons/third/x.gd
 expect 0 "pre-commit skips game/addons/" .githooks/pre-commit
 git reset -q
+printf '%s' "$GODOT_TEMPLATE_GD" >game/made_in_editor.gd
+git add game/made_in_editor.gd
+expect 0 "pre-commit takes Godot's template in game/ (the root's gdlintrc)" .githooks/pre-commit
+git reset -q
+hook shell-stamp.sh '{"tool_input":{"command":"x"}}'
+sleep 1
+touch game/made_in_editor.gd
+out=$(hook gd-format-lint.sh '{"tool_name":"Bash","tool_input":{"command":"x"}}' 2>&1)
+printf '%s' "$out" | grep -q 'unused-argument' && bad "the lint hook ignores the root's gdlintrc for game/" "$out" || ok "the lint hook reads the root's gdlintrc for game/"
+mv gdlintrc "$WORK/gdlintrc.off"
+out=$(hook gd-format-lint.sh '{"tool_name":"Bash","tool_input":{"command":"x"}}' 2>&1)
+printf '%s' "$out" | grep -q 'unused-argument' && ok "(without it, the same run reports the unused delta)" || bad "the lint hook didn't lint game/made_in_editor.gd" "$out"
+mv "$WORK/gdlintrc.off" gdlintrc
+rm game/made_in_editor.gd
 
 # The real test addons, when CI (or you) provides them.
 if [ -n "${GUT_DIR:-}" ] && [ -d "$GUT_DIR/addons/gut" ]; then

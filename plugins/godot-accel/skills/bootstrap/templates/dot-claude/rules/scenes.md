@@ -13,7 +13,9 @@ paths:
 - **Moving or renaming a script or scene** outside the editor: move its `.uid` file with it
   (`git mv a.gd b/a.gd` and `git mv a.gd.uid b/a.gd.uid`). Left behind, Godot gives the file a
   new uid and every scene that used it fails to load (verified on 4.7.2). In the editor's
-  FileSystem dock, Godot moves both and fixes the references.
+  FileSystem dock, Godot moves both and fixes the references. **Deleting** one outside the
+  editor: delete its `.uid` too (`git rm a.gd a.gd.uid`); a headless import leaves it behind
+  (`tools/dev.sh tidy` lists a `.uid` whose file is gone).
 - **Moving a node** (its order or parent) is an editor job, not a small text change. By hand:
   count `[node ` headers before and after; a cut block eats the newline before the next header
   (`tools/dev.sh tidy` lists headers that no longer start a line).

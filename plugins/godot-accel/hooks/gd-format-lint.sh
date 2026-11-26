@@ -43,21 +43,23 @@ touched=$(state_file touched)
 
 project_has_own_hook gd-format-lint.sh && exit 0
 command -v gdformat >/dev/null 2>&1 && command -v gdlint >/dev/null 2>&1 || exit 0
-failed=""
+gd=()
 for f in "${changed[@]}"; do
-	case "$f" in *.gd) ;; *) continue ;; esac
-	case "$f" in /*) ;; *) f="$root/$f" ;; esac
-	# Best effort: a parse error here is reported by gdlint below.
-	[ "$format" = 1 ] && gdformat "$f" >/dev/null 2>&1
-	lint=$(gdlint "$f" 2>&1) || failed="$failed$lint
-"
+	case "$f" in *.gd) gd+=("$f") ;; esac
 done
-[ -n "$failed" ] || exit 0
+[ ${#gd[@]} -gt 0 ] || exit 0
+# One call for every file (one per file took 41 s for 300 files; gdlint goes on past a file that
+# doesn't parse), from the project root, where gdlint finds the project's gdlintrc.
+cd "$root" || exit 0
+# Best effort: a parse error here is reported by gdlint below.
+[ "$format" = 1 ] && gdformat "${gd[@]}" >/dev/null 2>&1
+failed=$(gdlint "${gd[@]}" 2>&1) && exit 0
 if [ "$format" = 1 ]; then
-	printf 'gdlint failed. Fix these before moving on:\n%s' "$failed" >&2
+	printf 'gdlint failed. Fix these before moving on:\n%s\n' "$failed" >&2
 	exit 2
 fi
-msg="gdlint found problems in GDScript that changed during that shell command. Fix the ones you made; for any you didn't (the user may have saved in Godot meanwhile), tell the user instead of changing them:
+# Added context states facts, never commands (session-start.sh says why).
+msg="gdlint found problems in GDScript files that changed during that shell command. Not all of them need be from that command: the user may have saved files in Godot meanwhile, and the user's hand edits are theirs (CLAUDE.md).
 $failed"
 printf '{"hookSpecificOutput":{"hookEventName":"PostToolUse","additionalContext":%s}}\n' "$(json_string "$msg")"
 exit 0

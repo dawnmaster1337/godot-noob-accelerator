@@ -116,6 +116,7 @@ copies it from these templates, as the shape's Made column says.
 | `docs/standards.md`, `docs/production/manifest.md` | `docs/` | setup, if picked |
 | `inbox/README.md`, `inbox/.gdignore` | `inbox/` | setup |
 | `tools/dev.sh` | `tools/` | setup |
+| `gdlintrc` | same | setup, GDScript. A project with its own `gdlintrc` or `.gdlintrc` keeps it: offer `unused-argument` for its `disable` list (a `gdlintrc` beside a `.gdlintrc` replaces it unseen) |
 | `tests/smoke_check.gd`, `.tscn` | `tests/` | setup (every test choice: GUT and gdUnit4 run beside it) |
 | `dot-githooks/pre-commit`, `commit-msg`, `pre-push`, `lib.sh`, `README.md` | `.githooks/` | setup |
 | `gitignore.snippet`, `gitattributes.snippet` | append to `.gitignore`, `.gitattributes` | setup (C# lines only for C#) |

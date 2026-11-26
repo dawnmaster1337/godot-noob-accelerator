@@ -523,15 +523,19 @@ used_by() {
 
 # tidy: things that drift as sessions come and go. It only reports; project-audit decides.
 tidy() {
-	local n=0 layout f cls top
+	local n=0 layout f cls top orphans
 	# section <title> <lines>: print a titled list, count its items.
 	section() {
 		[ -n "$2" ] || return 0
 		printf '%s (%s):\n%s\n' "$1" "$(printf '%s\n' "$2" | wc -l | tr -d ' ')" "$(printf '%s\n' "$2" | sed 's/^/  /')"
 		n=$((n + $(printf '%s\n' "$2" | wc -l)))
 	}
+	# A .uid whose file was deleted outside the editor: a headless import leaves it behind.
+	orphans=$(git ls-files --cached --others --exclude-standard '*.uid' 2>/dev/null | grep -v "^${G}addons/" |
+		sort -u | while IFS= read -r f; do [ -e "$f" ] && [ ! -e "${f%.uid}" ] && echo "$f"; done)
 	section "Not in git yet: commit them (Godot's .uid files belong in git) or add them to .gitignore" \
-		"$(git ls-files --others --exclude-standard 2>/dev/null | grep -v '^inbox/')"
+		"$(git ls-files --others --exclude-standard 2>/dev/null | grep -v '^inbox/' | grep -vxF "$orphans")"
+	section ".uid files whose script or shader is gone (delete them: outside the editor, Godot doesn't)" "$orphans"
 	# Top-level folders CLAUDE.md's "Project layout" names; code anywhere else has wandered.
 	layout=$(awk '/^## Project layout/{on=1; next} /^## /{on=0} on' CLAUDE.md 2>/dev/null |
 		grep -oE '`[A-Za-z0-9_.-]+/' | tr -d '`/' | sort -u)

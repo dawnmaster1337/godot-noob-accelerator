@@ -19,6 +19,7 @@ when you pick them.
 | `CLAUDE.md` | setup | Claude's instructions, loaded every session: pitch and pillars, where each kind of fact lives, the **Hard rules**, workflow, commands. Under 200 lines |
 | `AGENTS.md` | first use | The read order and per-task loop for any other AI agent or developer |
 | `.gitignore`, `.gitattributes` | setup | Appended in a `>>> godot-accel >>>` block: Godot's cache, exports, secrets, local Claude settings, the inbox; LF line endings, LFS lines commented out |
+| `gdlintrc` | setup | gdlint's settings (GDScript projects): leaves an unused parameter to Godot's own warning, so a script made from Godot's template passes lint |
 | `project.godot` | setup | One line added for GDScript: `untyped_declaration` set to error, so the typing rule is checked by Godot |
 
 ## `.claude/`
@@ -30,7 +31,7 @@ when you pick them.
 | `rules/git.md` | setup | Fetch and ask before pulling; commit on yes; stage by path; no blanket destructive commands; secrets never in chat; worktree cleanup |
 | `rules/showing-work.md` | setup | Checks before the user sees anything, quoted; UI seen before "works"; break tests that cross the line; driven input and the ruler doubted; findings sorted into defects (fixed first) and taste (shown) |
 | `rules/docs.md` (`paths: docs/**` …) | setup | One home per fact, naming, fixing every copy, budgets, one term per thing |
-| `rules/scenes.md` (`paths: *.tscn, *.tres, **/project.godot`) | setup | Engine-owned files, moving a script with its `.uid`, third-party plugins, `.tres` diffs, input actions |
+| `rules/scenes.md` (`paths: *.tscn, *.tres, **/project.godot`) | setup | Engine-owned files, moving or deleting a script with its `.uid`, third-party plugins, `.tres` diffs, input actions |
 | `rules/tuning.md` (`paths: *.tres, *.tscn, tuning scripts`) | setup | Feel values in `Tuning` Resources; change the preset, not only the default; the user's hand edits are theirs |
 | `rules/gdscript.md` / `csharp.md` (`paths: *.gd` / `*.cs`) | setup | Language rules, loaded only when Claude touches those files |
 | `rules/godot-mcp.md` *(optional)* | setup | "Never work blind" when an editor MCP server is used |

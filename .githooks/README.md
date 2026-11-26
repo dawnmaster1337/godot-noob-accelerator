@@ -12,7 +12,7 @@ Check it took: `git config --get core.hooksPath` prints `.githooks`.
 
 | Hook | Always checks | With identity-guard set up, also checks |
 |---|---|---|
-| `pre-commit` | GDScript passes `gdformat --check` and `gdlint` (skipped without gdtoolkit; `addons/` never); no `.godot/`, no `.env`, nothing key-shaped staged; a file read every session not over its budget (others: a warning) | author and committer; staged files carry no real-identity strings |
+| `pre-commit` | GDScript is formatted (a file staged whole is formatted and staged again; one with unstaged changes must pass `gdformat --check`) and passes `gdlint` (skipped without gdtoolkit; `addons/` never); no `.godot/`, no `.env`, nothing key-shaped staged; a file read every session not over its budget (others: a warning) | author and committer; staged files carry no real-identity strings |
 | `commit-msg` | nothing | the message carries no real-identity strings |
 | `pre-push` | hands the push over to git-lfs when the repo uses it | every commit being pushed: identity, plus real-identity and handle strings in the pushed tree and messages |
 

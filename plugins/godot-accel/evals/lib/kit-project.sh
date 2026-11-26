@@ -25,6 +25,7 @@ cp "$T/docs/STATUS.md" "$T/docs/known-bugs.md" "$T/docs/.gdignore" docs/
 cp "$T/docs/plans/roadmap.md" docs/plans/
 cp "$T/docs/guides/"*.md docs/guides/
 cp "$T/tools/dev.sh" tools/
+cp "$T/gdlintrc" .
 cp "$T/tests/smoke_check."* "$G/tests/"
 cp "$T/inbox/README.md" "$T/inbox/.gdignore" inbox/
 cp "$T/dot-githooks/"* .githooks/

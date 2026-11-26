@@ -6,9 +6,9 @@ All notable changes. Versions follow the plugin's `version` in
 ## Unreleased — checks you can trust
 
 From two reviews of 0.6.1 and a fourth project's harvest. **Update:** yes, the first fix changes
-what a passing check means. A project gets the new `tools/dev.sh`, smoke check, pre-commit and
-rules through **update the kit**. Until it is released, `main` carries this as godot-accel
-`0.6.2-beta.2` and godot-sourcing `0.1.2-beta.1`.
+what a passing check means. A project gets the new `tools/dev.sh`, smoke check, pre-commit, `gdlintrc`
+and rules through **update the kit**. Until it is released, `main` carries this as godot-accel
+`0.6.2-beta.3` and godot-sourcing `0.1.2-beta.1`.
 
 - **A check scene fails on any error Godot prints.** Godot reports a missing node, a failed load
   or a `push_error` as an `ERROR:` line and still exits 0, so a main scene with all three passed
@@ -38,6 +38,24 @@ rules through **update the kit**. Until it is released, `main` carries this as g
   docs describe, not yet in the desktop app itself.
 - **One memory.** Claude Code's own auto memory is on by default and stays on one machine; the
   kit's lives in the repo. The suggested settings now set `"autoMemoryEnabled": false`.
+- **A script made in Godot passes the first commit.** Godot's own new-script template leaves
+  `delta` unused and writes `pass # …` with one space, so gdlint and `gdformat --check` refused
+  it: a beginner who made a script in the editor was blocked at their first commit. A new
+  `gdlintrc` leaves unused parameters to Godot's own warning, and `pre-commit` formats a file
+  staged whole and stages it again. A file with unstaged changes beside is only checked, so a
+  commit never takes lines its author left out.
+- **Lint after a shell command is one `gdlint` call.** It started one per changed file: 300
+  scripts took 41 seconds, blocking the session. gdlint goes on past a file that doesn't parse,
+  so every file is still reported. It runs from the project root, where it finds `gdlintrc`.
+- **The start card states facts.** It said "Suggest /godot-accel:update" and "Tell the user
+  first". The hooks docs ask for facts in added context: text framed as out-of-band commands can
+  trip Claude's prompt-injection defences, and Claude then shows it to the user instead of using
+  it. Now: "the project is on kit 0.5.0; the plugin is 0.6.2. /godot-accel:update brings the
+  project up to date." The skills and rules already say what to do. Lint's note after a shell
+  command is reworded the same way; a block's reason is not added context and is unchanged.
+- **`tidy` finds a `.uid` left behind.** Deleting a script outside the editor leaves its `.uid`,
+  a headless import doesn't remove it, and `tidy` listed it under "commit them". It now lists a
+  `.uid` whose file is gone on its own, and `scenes.md` says to delete one with its script.
 - **Work is never rated for the user, in either direction.** The rule only forbade praise. Twice
   a measurement failed a generated asset and a paid replacement was proposed; both times the user
   looked and kept it. Now a result that can only be fixed by making it again is shown as it is,

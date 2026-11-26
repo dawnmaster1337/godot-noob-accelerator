@@ -1,0 +1,8 @@
+# gdlint settings (gdtoolkit 4). gdlint finds this file from the folder it runs in or one above;
+# the kit runs it from the project root. A setting not listed here keeps gdlint's default
+# (gdlint --dump-default-config writes them all).
+# unused-argument: Godot warns about an unused parameter itself (UNUSED_PARAMETER), and Godot's
+# new-script template leaves `delta` unused in _process, so gdlint would fail a script the
+# editor just made.
+disable:
+  - unused-argument

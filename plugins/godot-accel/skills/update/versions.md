@@ -21,6 +21,9 @@
     pointing at both rule files. Offer it; the line is in a file the user owns.
   - `.claude/budgets.md`: the `MEMORY.md` row is 3,000 (was 2,000). A project that set its own
     number keeps it.
+  - `gdlintrc` (new, GDScript projects): Godot's new-script template no longer fails lint. A
+    project with its own `gdlintrc` or `.gdlintrc` keeps it; offer `unused-argument` for its
+    `disable` list. `.githooks/pre-commit` now formats a file staged whole.
   - `tools/dev.sh conform` now fails on a project skill (`.claude/skills/*/SKILL.md`) whose `!`
     command can exit non-zero: such a skill stops loading when the command fails. End each one
     in `; true`.

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Blocks a commit with unformatted or lint-failing GDScript, Godot's cache staged, a .env file
+# Formats the GDScript a commit takes whole; blocks a commit with lint-failing GDScript (or
+# unformatted GDScript that also has unstaged changes), Godot's cache staged, a .env file
 # or a key-like secret; on a machine with identity-guard set up, also one that would leak the
 # owner's identity. Catches what the editor hooks miss (edits made from a shell). Enable once
 # per clone -- cloning does NOT activate hooks:
@@ -47,7 +48,25 @@ files=$(git diff --cached --name-only --diff-filter=d)
 gd=$(echo "$files" | grep '\.gd$' | grep -vE '(^|/)addons/')
 if [ -n "$gd" ]; then
   if command -v gdformat >/dev/null 2>&1; then
-    echo "$gd" | xargs gdformat --check || { echo "pre-commit: run gdformat on the files above"; exit 1; }
+    # A file staged whole (nothing unstaged beside it) is formatted and staged again: Godot's own
+    # new-script template needs it. One with unstaged changes is only checked, so the commit never
+    # takes lines its author left out.
+    whole=() part=()
+    while IFS= read -r f; do
+      if git diff --quiet -- "$f"; then whole+=("$f"); else part+=("$f"); fi
+    done <<<"$gd"
+    if [ ${#whole[@]} -gt 0 ]; then
+      # Best effort: a file that doesn't parse is left as it is, and gdlint reports it below.
+      gdformat "${whole[@]}" >/dev/null 2>&1
+      formatted=$(git diff --name-only -- "${whole[@]}")
+      if [ -n "$formatted" ]; then
+        printf '%s\n' "$formatted" | while IFS= read -r f; do git add -- "$f"; done
+        printf 'pre-commit: formatted (gdformat) and staged again:\n%s\n' "$(printf '%s\n' "$formatted" | sed 's/^/  /')"
+      fi
+    fi
+    if [ ${#part[@]} -gt 0 ]; then
+      gdformat --check "${part[@]}" || { echo "pre-commit: run gdformat on the files above (they have unstaged changes, so the hook leaves them to you)"; exit 1; }
+    fi
     echo "$gd" | xargs gdlint || exit 1
   else
     echo "pre-commit: gdtoolkit not installed, skipping the GDScript checks"
