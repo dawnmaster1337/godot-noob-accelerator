@@ -120,6 +120,18 @@ near=$(for f in "$KIT_TEMPLATES"/dot-claude/rules/*.md; do
 	[ "$n" -le 2850 ] || echo "${f##*/}: $n characters"
 done)
 [ -z "$near" ] && ok "no rule template starts within 5% of its budget" || bad "rule templates at or near their 3,000 budget" "$near"
+# Each moved rule lives in one file: a copy left behind would load twice and drift.
+R=$KIT_TEMPLATES/dot-claude/rules
+dup=$(for b in 'Parallel work' "After merging an agent's branch" 'Delegated work is a claim' 'One runner per command' 'Prove a new check twice' 'Prove a pipeline from empty'; do
+	n=$(grep -lF -- "**$b" "$R"/*.md | wc -l)
+	[ "$n" = 1 ] || echo "$b: in $n rule files"
+done)
+[ -z "$dup" ] && ok "each moved rule is in exactly one rule file" || bad "a rule is in more or fewer than one file" "$dup"
+expect 0 "checks.md loads only for tests/ and tools/" sh -c "sed -n '1,/^---\$/{/paths:/p}' '$R/checks.md' | grep -q paths && grep -q '\"tools/\*\*\"' '$R/checks.md'"
+if grep -q '^paths:' "$R/parallel-work.md"; then bad "parallel-work.md is path-scoped (it must always load)"; else ok "parallel-work.md always loads"; fi
+# A budget number lives in .claude/budgets.md only; a template that repeats it drifts.
+copies=$(grep -rnE 'Budget: [0-9]|under [0-9],?[0-9]{3} characters' "$KIT_TEMPLATES" --include='*.md' | grep -v 'dot-claude/budgets.md')
+[ -z "$copies" ] && ok "templates point at budgets.md instead of repeating a budget" || bad "a template repeats a budget number" "$copies"
 # Text a hook adds to Claude's context states facts: the hooks docs warn that text framed as
 # out-of-band commands can trip Claude's prompt-injection defences.
 cmd=$(grep -nE '[Ss]uggest |[Tt]ell the user|[Oo]ffer to|never discard|NOT a fetch|Fix the ones' "$HOOKS/session-start.sh" "$HOOKS/gd-format-lint.sh" "$HOOKS/prompt-reminder.sh")
@@ -153,11 +165,22 @@ expect_out 'no errors in 600 frames' "run plays the main scene headless, bounded
 expect_out 'all 1 check run' "check counts the smoke check" tools/dev.sh check
 expect 0 "check smoke (by name)" tools/dev.sh check smoke
 expect 1 "check of a missing name fails" tools/dev.sh check nothing
+# A check never touches the player's real user:// (here a stand-in XDG_DATA_HOME) and starts
+# from none: the probe fails if an earlier run left its file.
+printf 'extends Node\n\n\nfunc _ready() -> void:\n\tif FileAccess.file_exists("user://kit_probe.txt"):\n\t\tpush_error("user:// kept data from an earlier run")\n\tvar f := FileAccess.open("user://kit_probe.txt", FileAccess.WRITE)\n\tf.store_string("probe")\n\tf.close()\n\tget_tree().quit()\n' >tests/userdata_check.gd
+printf '[gd_scene format=3]\n\n[ext_resource type="Script" path="res://tests/userdata_check.gd" id="1"]\n\n[node name="UserdataCheck" type="Node"]\nscript = ExtResource("1")\n' >tests/userdata_check.tscn
+mkdir -p "$WORK/realdata"
+expect 0 "a check that writes user:// passes" env XDG_DATA_HOME="$WORK/realdata" tools/dev.sh check userdata
+expect 0 "and passes again: each run starts from an empty user://" env XDG_DATA_HOME="$WORK/realdata" tools/dev.sh check userdata
+[ -z "$(find "$WORK/realdata" -name kit_probe.txt)" ] && ok "the real user:// folder is untouched" || bad "a check wrote into the real user:// folder"
+XDG_DATA_HOME="$WORK/realdata" godot --headless --path . res://tests/userdata_check.tscn >/dev/null 2>&1
+[ -n "$(find "$WORK/realdata" -name kit_probe.txt)" ] && ok "(run without the sandbox, the same scene writes there)" || bad "the probe scene wrote nothing even without the sandbox"
+rm -rf tests/userdata_check.* "$WORK/realdata"
 expect 0 "lint all" tools/dev.sh lint all
 expect 0 "stale (first-use homes may be named before they exist)" tools/dev.sh stale
 expect 0 "budget" tools/dev.sh budget
 for _ in $(seq 49); do printf '%099d\n' 0; done >docs/STATUS.md
-expect_out 'near budget: docs/STATUS.md 4900/5000 characters \(100 left\)' "budget names a file within 5% of its budget" tools/dev.sh budget
+expect_out 'near budget: docs/STATUS.md 4900/5000 characters \(100 left; an addition trims it to 4500\)' "budget names a file within 5% of its budget, and the 90% target" tools/dev.sh budget
 expect 0 "and still passes" tools/dev.sh budget
 git checkout -q docs/STATUS.md
 for _ in $(seq 26); do printf -- '- [A working rule](a-working-rule.md) — %060d\n' 0; done >.claude/memory/MEMORY.md
@@ -189,6 +212,17 @@ printf '%s' "$out" | grep -q 'kept.gd.uid' && printf '%s' "$out" | sed -n '/whos
 	bad "tidy calls a .uid with its script an orphan" "$out" || ok "a .uid beside its script is not an orphan"
 g rm -q deleted.gd.uid && g commit -qm 'drop orphan' --no-verify
 rm -f kept.gd kept.gd.uid gone.gd.uid
+mkdir -p tools
+seq 301 | sed 's/^/\/\/ /' >Long.cs
+seq 1001 | sed 's/^/# /' >tools/bake.py
+seq 999 | sed 's/^/# /' >tools/short.py
+g add Long.cs tools/bake.py tools/short.py
+out=$(tools/dev.sh tidy)
+printf '%s' "$out" | grep -q 'Long.cs (301 lines)' && ok "tidy counts C# scripts against 300 lines" || bad "tidy missed a long C# script" "$out"
+printf '%s' "$out" | grep -q 'tools/bake.py (1001 lines)' && ok "tidy lists a tool script over 1000 lines" || bad "tidy missed a long tool script" "$out"
+printf '%s' "$out" | grep -qE 'short.py|tools/dev.sh' && bad "tidy listed a tool script under 1000 lines, or the kit's dev.sh" "$out" || ok "and not one under 1000, nor tools/dev.sh"
+g rm -q --cached Long.cs tools/bake.py tools/short.py
+rm -f Long.cs tools/bake.py tools/short.py
 
 F=$WORK/fresh
 mkdir -p "$F"

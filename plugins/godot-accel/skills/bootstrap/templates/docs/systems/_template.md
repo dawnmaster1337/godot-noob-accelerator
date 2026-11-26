@@ -1,7 +1,7 @@
 # <System>: what is true now
 
 Updated YYYY-MM-DD (session <n>). One page per system; it says what the game does **now**. Why it
-does it: the dated records listed under Sources. Budget: 10,000 characters (detail goes into the
+does it: the dated records listed under Sources. Budget: `.claude/budgets.md` (detail goes into the
 record it cites).
 
 ## 1. Overview

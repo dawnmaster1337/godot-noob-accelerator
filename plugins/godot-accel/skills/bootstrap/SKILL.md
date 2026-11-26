@@ -101,7 +101,7 @@ copies it from these templates, as the shape's Made column says.
 | Template | Target | When |
 |---|---|---|
 | `CLAUDE.md` | same | setup |
-| `dot-claude/rules/working-with-user.md`, `handing-over.md`, `git.md`, `showing-work.md`, `docs.md`, `scenes.md`, `tuning.md` | `.claude/rules/` | setup |
+| `dot-claude/rules/working-with-user.md`, `handing-over.md`, `git.md`, `showing-work.md`, `parallel-work.md`, `checks.md`, `docs.md`, `scenes.md`, `tuning.md` | `.claude/rules/` | setup |
 | `dot-claude/rules/gdscript.md` / `csharp.md` | `.claude/rules/` | setup, by language (both: both) |
 | `dot-claude/rules/godot-mcp.md`, `dot-claude/agents/playtester.md` | `.claude/…` | setup, MCP named |
 | `dot-claude/rules/paid-tools.md` | `.claude/rules/` | setup, spend gate picked |

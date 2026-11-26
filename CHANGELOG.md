@@ -5,10 +5,10 @@ All notable changes. Versions follow the plugin's `version` in
 
 ## Unreleased — checks you can trust
 
-From two reviews of 0.6.1 and a fourth project's harvest. **Update:** yes, the first fix changes
-what a passing check means. A project gets the new `tools/dev.sh`, smoke check, pre-commit, `gdlintrc`
-and rules through **update the kit**. Until it is released, `main` carries this as godot-accel
-`0.6.2-beta.3` and godot-sourcing `0.1.2-beta.1`.
+From two reviews of 0.6.1 and five harvests from real projects. **Update:** yes, the first fix
+changes what a passing check means. A project gets the new `tools/dev.sh`, smoke check,
+pre-commit, `gdlintrc` and rules through **update the kit**. Until it is released, `main` carries
+this as godot-accel `0.6.2-beta.4` and godot-sourcing `0.1.2-beta.1`.
 
 - **A check scene fails on any error Godot prints.** Godot reports a missing node, a failed load
   or a `push_error` as an `ERROR:` line and still exits 0, so a main scene with all three passed
@@ -38,6 +38,42 @@ and rules through **update the kit**. Until it is released, `main` carries this 
   docs describe, not yet in the desktop app itself.
 - **One memory.** Claude Code's own auto memory is on by default and stays on one machine; the
   kit's lives in the repo. The suggested settings now set `"autoMemoryEnabled": false`.
+- **Checks never touch your real saves.** `tools/dev.sh check` and `run` play the main scene, and
+  Godot puts `user://` in the player's real folder: a game that saved or reset settings on start
+  did so on every check (verified on Godot 4.7.2). Every game run of `dev.sh` (checks, run, GUT,
+  gdUnit4) now gets a fresh, throwaway `user://` on Linux, so a check also starts from no saved
+  data. macOS and Windows still use the real folder. A new path-scoped rule, `checks.md`, says
+  the same for the project's own fakes.
+- **Two new rule files, so the rules fit their budgets.** Five harvests added about twenty rules
+  to the four rule files that load every session, which would have put all four over 3,000
+  characters. `parallel-work.md` (always loaded) now holds subagents, worktrees, long jobs and
+  who runs a command; `checks.md` holds how a check is written and trusted, and loads only when
+  Claude works in `tests/` or `tools/`. Six bullets moved unchanged; `update` moves them.
+- **Rules from the fifth to eighth harvests.** Stills by default and clips only when asked (two
+  bullets disagreed); committed screenshots wait until the look is settled; a sheet of candidate
+  causes when the user can't name a fault; read a plan's verdicts before offering its task ("kept"
+  can mean declined); an adopted addon's own settings before code that overrides them; a feature
+  placed many times is measured for variety; sizes quoted from the render, not the layout
+  numbers; say how much more fits when asked for "a bit more"; a commit is not a release; a
+  regenerated file that didn't really change is reverted; review scripts live in `tools/`; each
+  agent's brief names the files it owns; news at each milestone of long work; a failing check
+  names itself; scripts name the tools they need.
+- **Two new Hard rules in CLAUDE.md:** ask before looking outside the project (other drives, the
+  home folder, servers, processes), and a terse chat style never reaches files.
+- **STATUS has a "Not yet seen working" list:** what the checks can't prove, and the screenshot or
+  log line that settles each. `showing-work.md` and `resume` point at it.
+- **Budget numbers live in one place.** Templates that repeated a budget now point at
+  `.claude/budgets.md`; a near-budget file trims back to 90% (`budget` names the target), by whole
+  lines. The reminder's budget is 700 (was 600) and the quirks page's 10,000 (was 8,000).
+- **Quirks and guides.** Godot 4.7 quirks verified here: `Basis.scaled()` shears a turned object,
+  headless runs keep no MultiMesh instance data, renaming the game moves `user://`. Seen ones:
+  shells differ between Claude's tools and your terminal, clone as the right GitHub account,
+  files attached from outside the project, long builds, shared scratch folders. The setup guide
+  lists every tool the scripts call and a route that needs no admin password.
+- **Smaller fixes.** `tidy` counts C# scripts and lists tool scripts over 1,000 lines;
+  `trim-context` re-reads memories, agents and the reminder when a milestone closes;
+  `harvest-learnings` and `resume` don't recommend the kit's setup in a repository with no Godot
+  project; decision records say how to number and supersede; the gdUnit4 runner uses `$GODOT`.
 - **A script made in Godot passes the first commit.** Godot's own new-script template leaves
   `delta` unused and writes `pass # …` with one space, so gdlint and `gdformat --check` refused
   it: a beginner who made a script in the editor was blocked at their first commit. A new

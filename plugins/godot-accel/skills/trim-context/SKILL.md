@@ -32,7 +32,9 @@ Project steps (from `.claude/godot-accel/trim-context.md`, shown above if any) r
    oldest. Fix every path `stale` listed. For each decision that changed this session, grep
    `docs/` for the old claim and fix every copy. Read each line of `.claude/reminder.md` against
    STATUS and the plan: a line about work that ended, or a rule a check now enforces, goes (keep
-   its memory file if it is still true).
+   its memory file if it is still true). A milestone or phase closed this session: list every
+   memory, reminder line, agent and skill that names the old phase, its goal or a doc now
+   superseded; rewrite or delete each (ask first for a memory the user asked for).
 4. **Never trim:** canon, decision records, open questions the user hasn't answered, quirks that
    still apply. Over budget with only these left: cut what another home already holds, then
    stop; tell the user which files are still over and by how much, and make it a STATUS Next

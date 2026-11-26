@@ -246,7 +246,7 @@ Your first feature makes one.
 | `CLAUDE.md` | Claude's instructions for your project, read every session |
 | `.claude/rules/` | Rules Claude follows: how to write code, talk to you, save |
 | `.claude/memory/` | Things Claude learns about how you like to work |
-| `docs/STATUS.md` | Where you stopped and what's next. **The most important file** |
+| `docs/STATUS.md` | Where you stopped, what's next, and what you still need to look at. **The most important file** |
 | `docs/plans/` | The plan for your game, one task per session, and a plan for each big feature |
 | `docs/known-bugs.md` | Bugs found and not fixed yet |
 | `docs/guides/start-here.md` | The short version of this guide, for every day |
@@ -331,7 +331,8 @@ Your project's own `docs/guides/start-here.md` has this table too.
 | Claude seems confused or repeats itself | **save work**, then `/clear`, then **resume** |
 | You don't understand what it said | "Explain that like I've never coded" |
 | You hit your usage limit | Next time, start with **resume**: it picks up from the notes |
-| A push fails with "Repository not found" | You're likely logged in to GitHub as a different account. Ask Claude to check which (`gh auth status`) |
+| A clone or push fails with "Repository not found" | You're likely logged in to GitHub as a different account. Ask Claude to check which (`gh auth status`) |
+| Claude can't open a file you attached | Put the file in your project's `inbox/` folder, or let Claude ask for access to the folder it's in |
 | You want to undo something | "Undo the last thing you changed" or "go back to the last commit". It asks before throwing anything away |
 | It wants to do something you don't understand | Say no and ask what it is first. Nothing bad happens from saying no |
 
@@ -339,8 +340,8 @@ Your project's own `docs/guides/start-here.md` has this table too.
 
 1. **Never paste passwords, API keys or tokens into the chat.** If a tool needs one, Claude tells
    you what to type in a normal terminal yourself.
-2. **Read before you say yes** to a commit, a download or a purchase. "What will this do?" is
-   always a fine answer.
+2. **Read before you say yes** to a commit, a download, a purchase, or Claude looking outside
+   your game's folder. "What will this do?" is always a fine answer.
 3. **Only use free assets you're allowed to use** (look for CC0 or "free for commercial use").
 4. **Save often.** A commit is free, and it's the undo button for your whole project.
 

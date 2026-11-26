@@ -22,7 +22,7 @@ of the shape, an undeclared doc is drift. Never a second file doing a row's job.
 |---|---|---|---|---|---|
 | Instructions for Claude | `CLAUDE.md` | live | Pillars; How this project is run; Hard rules; Workflow; Commands | | setup |
 | Instructions for other agents | `AGENTS.md` | live | | | first use |
-| Where work stopped, what's next | `docs/STATUS.md` | live | Resume here; Open questions | | setup |
+| Where work stopped, what's next | `docs/STATUS.md` | live | Resume here; Not yet seen working; Open questions | | setup |
 | The build order, and the build log | `docs/plans/roadmap.md` | live | | task | setup |
 | Feature plans | `docs/plans/` | plan | | | setup |
 | What each system does now | `docs/systems/` | live | 1. Overview; 2. Scenes and scripts; 3. Data; 4. Checks; 5. Open; 6. Sources; 7. Doc vs code mismatches | | first use |

@@ -27,3 +27,19 @@
   - `tools/dev.sh conform` now fails on a project skill (`.claude/skills/*/SKILL.md`) whose `!`
     command can exit non-zero: such a skill stops loading when the command fails. End each one
     in `; true`.
+  - **Two new rule files.** `parallel-work.md` (always loaded) and `checks.md` (loaded for
+    `tests/` and `tools/`). Moved there, unchanged: "Parallel work" and "After merging an agent's
+    branch" from `git.md`; "Delegated work is a claim" from `showing-work.md`; "One runner per
+    command" from `handing-over.md`; "Prove a new check twice" and "Prove a pipeline from empty"
+    from `showing-work.md` into `checks.md`. Move the project's wording of each with it.
+  - Reworded, replaced where the project still has the kit's old words: `handing-over.md` "Looks
+    and feel" loses its clip clause and "Cheapest view first" becomes the clip rule;
+    `working-with-user.md`'s reminder bullet drops "in the folder the session-start card names"
+    and "Timebox polish" drops "The user may choose another round".
+  - `docs/STATUS.md` gets a "Not yet seen working" section, and the shape's STATUS row lists it:
+    add both in one step (`conform` asks for the heading once the row names it).
+  - CLAUDE.md Hard rules: "Ask before looking outside the project" and "Chat style stops at the
+    file". Offer them; the file is the user's.
+  - `.claude/budgets.md`: reminder 700 (was 600), quirks 10,000 (was 8,000), and a near-budget
+    file trims back to 90%. A project's own numbers stay. Templates that repeated a number now
+    point at `budgets.md`.

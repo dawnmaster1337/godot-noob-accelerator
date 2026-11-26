@@ -62,6 +62,11 @@ The rules that must never be missed. A rule the user makes binding gets one line
   (`.claude/rules/showing-work.md`, `handing-over.md`).
 - **One question at a time**, each with a recommendation (`.claude/rules/working-with-user.md`).
 - **Never paste or write API keys or tokens**; key commands go in a normal terminal.
+- **Ask before looking outside the project:** other drives, the home folder (Downloads,
+  `~/.ssh`, `~/.config`), servers, running processes and open files need a yes first, every
+  time. Say what and why; a yes covers that one look. A file the user attaches is its own yes.
+- **Chat style stops at the file:** a terse or custom chat style is for chat only. Code comments,
+  docs, commit messages and memory files are written in plain full sentences.
 - **The user's hand edits are theirs:** an uncommitted `.tres`, `.tscn` or tuning change you
   didn't make is never reverted; build on it and ask before changing a value they set
   (`.claude/rules/tuning.md`).

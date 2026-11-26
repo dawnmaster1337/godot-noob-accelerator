@@ -55,7 +55,7 @@ fast. A decision that lives only in chat is forgotten by the next session.
 |---|---|
 | Rules | `CLAUDE.md` (short) and `.claude/rules/` (by topic; some load only for matching files) |
 | How you like to work | `.claude/memory/` (one fact per file: the rule, **Why**, **How to apply**) |
-| Where we are, what's next, open questions | `docs/STATUS.md` |
+| Where we are, what's next, what's not yet seen working, open questions | `docs/STATUS.md` |
 | What each system does **now** | `docs/systems/<system>.md` |
 | **Why** it's that way | `docs/decisions/` (frozen once decided; indexed in its README) |
 | What's next, and what landed when (the build log) | `docs/plans/roadmap.md`, `docs/plans/` |
@@ -82,7 +82,10 @@ project's own file formats. The shape file and `conform` make the structure chec
 
 `.claude/memory/` lives in the repo, so it's on every machine and visible to any agent. CLAUDE.md
 imports its index (`@.claude/memory/MEMORY.md`). Only the index loads at start, so any rule that
-must never be missed is also copied, in one line, into CLAUDE.md's **Hard rules**.
+must never be missed is also copied, in one line, into CLAUDE.md's **Hard rules**. Two of them:
+Claude asks before looking anywhere outside the project (your home folder, other drives, running
+programs), and writes code comments, docs and commit messages in plain full sentences, whatever
+style you chat in.
 
 Claude Code has a memory of its own, kept on one machine and switched on by default. Two memories
 drift apart, so the project's settings turn that one off (`"autoMemoryEnabled": false`) and this
@@ -118,14 +121,17 @@ rule saved to the machine-local memory never reached the second computer.
   right: that's your play-test.
 - At milestones only: the `adversarial-reviewer`, given the intent but never Claude's own
   summary. Obvious fixes happen at once; design questions come to you one at a time.
-- `.githooks/` (on once you run `git config core.hooksPath .githooks`): the same lint plus a
-  secrets scan at commit time, catching edits made from a shell that the editor hooks miss.
+- `.githooks/` (on once you run `git config core.hooksPath .githooks`): formats and lints the
+  staged `.gd` files and scans for secrets at commit time, catching edits made from a shell that
+  the editor hooks miss. A file you staged only in part is checked, never reformatted.
   Optional identity checks run only on a machine set up for them (`.githooks/README.md`).
 - `.claude/rules/showing-work.md`: quote the check output, review every case yourself first, and
   sort every finding: a measurable defect is fixed before you see the work, a matter of taste is
   yours to call.
 - `.claude/rules/handing-over.md`: show work neutrally, **never rate it for you, good or bad**,
   and propose no redo before you have judged the result in front of you.
+- `.claude/rules/checks.md`: a new check is broken once on purpose to prove it can fail, and
+  every check runs with a throwaway `user://` (on Linux), so it never touches your real saves.
 
 **Why:** "the user was the QA" was the most expensive failure in the source project: defects a
 check would have caught reached the user round after round. Praise for output the user then
@@ -140,6 +146,8 @@ and a paid replacement was proposed, and both times the user looked and kept it.
   them, and Claude builds on them instead of reverting them.
 - "Too floaty" becomes a tuning change before a code change; bundled requests are built one
   piece at a time with a playtest after each; every task ends with what to open and try.
+- What the checks can't prove (a look, a feel, a platform call) goes on STATUS's **Not yet seen
+  working** list, with what to look at, until you have seen it work.
 
 **Why:** in another project Claude overwrote values the owner had tuned by hand, and Godot's
 habit of saving only non-default values hid it: a new script default lost silently to the old
@@ -153,6 +161,8 @@ preset.
   and a check that another agent or machine could pick up from the repo alone.
 - **Quick save** ("running out of usage"): STATUS Next and a work-in-progress commit, nothing else.
 - Every save ends with **"Safe to /clear: yes"** or **"no, because…"**.
+- A save is not a release: the game's version number changes only when you say this is a release,
+  and Claude asks which number.
 
 **Why:** updating STATUS after every task made half the commits bookkeeping; once per session is
 enough. Staging by path stops one session committing another's half-done work.
@@ -165,7 +175,9 @@ then trims every always-read file to its character budget (`.claude/budgets.md`)
 paths (`tools/dev.sh stale`).
 
 `tools/dev.sh budget` checks the budgets and the 400-character line limit; every save runs it,
-and the session-start card warns when STATUS is over.
+and the session-start card warns when STATUS is over. An addition that takes a file near its
+budget trims it back to 90% in the same edit, by moving or deleting whole lines, never by
+squeezing words.
 
 **Why:** every always-read character is paid for in every session. Budgets counted in lines were
 gamed by 3,000-character lines; characters can't be. And a budget nothing checks is ignored:
@@ -176,10 +188,12 @@ paragraph of several hundred words, while its CLAUDE.md said "keep it to a few l
 
 `project-audit` is a health check for the whole project. `tools/dev.sh tidy` finds the mechanical
 drift: files not in git, code outside the folders CLAUDE.md names, scripts and scenes nothing
-uses, scripts over 300 lines, scenes a hand edit broke, finished plans not archived;
-`tools/dev.sh conform` finds docs out of their homes or form. The skill reads both, then judges what a script can't: duplicated logic, system pages that disagree with the code,
-rules that clash, token cost. It writes a ranked report in plain words and asks about each fix.
-Run it at the end of a milestone, or whenever the project feels messy or sessions feel slow.
+uses, scripts over 300 lines (tool scripts over 1,000), `.uid` files whose script is gone, scenes
+a hand edit broke, finished plans not archived; `tools/dev.sh conform` finds docs out of their
+homes or form. The skill reads both, then judges what a script can't: duplicated logic, system
+pages that disagree with the code, rules that clash, token cost. It writes a ranked report in
+plain words and asks about each fix. Run it at the end of a milestone, or whenever the project
+feels messy or sessions feel slow.
 
 **Why:** across many sessions and cleared contexts, Claude puts things in slightly different
 places each time. Small drift is cheap to fix when it is listed; left alone, it becomes a project
@@ -195,6 +209,10 @@ nobody can find their way around.
 - A session that works in a git worktree (the desktop app can start one per session) gets the
   kit's hooks for that worktree: its files are guarded, its checks are asked for, and its own
   notes are on the start card. The main checkout is left alone.
+- `.claude/rules/parallel-work.md`: each helper agent's brief names the files it owns and the
+  ones it must not touch, and its own log names; work an agent reports done is checked before you
+  hear it's done; heavy builds take turns; long work sends news at each milestone; and either you
+  or Claude runs a command, never both.
 
 ## 11. Feeding back to the kit
 

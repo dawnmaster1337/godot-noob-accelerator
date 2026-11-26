@@ -26,6 +26,19 @@ Never leave a machine with work that isn't pushed: the other machine can't see i
 Godot must be callable as `godot` from a terminal (`godot --version` prints {{GODOT_VERSION}}). On
 macOS, link the app's binary into your PATH; on Windows, add the folder that holds the `.exe`.
 
+The kit's scripts also use `bash`, `awk`, `sed`, `grep`, `find` and `timeout` (or `perl`): Linux
+and macOS have them, and Windows gets them with Git Bash. A tool any other project script needs
+is added to the table above.
+
+**No admin rights, or Claude is doing the install?** Everything above also works from your home
+folder, with no password: unpack Godot's download into `~/.local/opt/` and link the binary as
+`~/.local/bin/godot` (check it against the release's SHA512-SUMS.txt file); put gdtoolkit in its own
+environment (`python3 -m venv ~/.local/opt/gdtoolkit`, then
+`~/.local/opt/gdtoolkit/bin/pip install "gdtoolkit==4.*"`) and link its commands into
+`~/.local/bin`; jq ships a single binary on its releases page. Make sure `~/.local/bin` is on your
+PATH. Anything that truly needs `sudo` goes to you as one command at the end of Claude's message,
+for you to type.
+
 ## 2. Get the project
 
 ```bash

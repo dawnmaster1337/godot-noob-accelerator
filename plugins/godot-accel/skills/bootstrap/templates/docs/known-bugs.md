@@ -1,7 +1,7 @@
 # Known bugs
 
 The one list of bugs known and not yet fixed. Check it before fixing a bug; update it in the same
-change as the fix. Playtest notes from `inbox/` land here. Budget: 6,000 characters.
+change as the fix. Playtest notes from `inbox/` land here. Budget: `.claude/budgets.md`.
 
 ## Open
 

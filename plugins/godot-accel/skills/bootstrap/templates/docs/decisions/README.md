@@ -14,6 +14,10 @@ Status words: **proposed** (waiting for the user) · **decided** (the user agree
 
 When a decision changes: grep `docs/` for the old claim and fix every copy in the same change.
 
+**Adding a record:** copy `_template.md`; if the project numbers its records, the number is the
+highest one + 1. Status **proposed** until the user agrees. A record that supersedes another
+links to it, and the old record's status line links back. Its index row goes in the same change.
+
 One row per record, newest first. Date = the record's file name date; Topic links the file
 (`[topic](YYYY-MM-DD-topic.md)`); Status = the first word of the record's **Status:** line
 (`**Status:** Accepted` is read as decided).

@@ -13,8 +13,11 @@ version: `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`.
 
 !`git log --oneline -- CLAUDE.md .claude docs/guides docs/decisions/README.md 2>/dev/null | head -30; true`
 
-0. **Off the shape?** No `.claude/godot-accel/shape.md`, or `tools/dev.sh conform` fails: say so
-   first and recommend `/godot-accel:realign`, then harvest anyway. "Never set up with the kit"
+0. **Off the shape?** No `project.godot` here or one folder below: say this isn't a Godot
+   project, so the kit's setup doesn't apply (don't recommend realign), and harvest only lessons
+   that would help any project using the kit. No `.claude/godot-accel/shape.md`, or
+   `tools/dev.sh conform` fails: say so first and recommend `/godot-accel:realign`, then harvest
+   anyway. "Never set up with the kit"
    and the gaps it caused are a learning too.
 1. **Compare** the project with the templates: `CLAUDE.md` (sections added, removed, reworded;
    the Hard rules), each `.claude/rules/*.md`, `.claude/memory/` (every `feedback` and `user`

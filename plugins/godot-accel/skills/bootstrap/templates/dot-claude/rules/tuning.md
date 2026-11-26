@@ -27,5 +27,8 @@ paths:
   working tree, so the user's trial value lands in the page as the agreed one (and its `--check`
   passes against the same tree). `git status` the data first; a dirty row goes back to the
   committed value after generating.
+- **Say the headroom:** when the user asks for a bit bigger, higher or further, make the change
+  and say how much more fits before something else must give (*example:* "moved up 2 px; 2 more
+  fit, beyond that the letters must get narrower"), so they can pick the end point in one round.
 - **Say where it lives.** Each value's file, Inspector group and safe range go in its system
   page (`docs/systems/<system>.md` §3), so the user can change it without asking.

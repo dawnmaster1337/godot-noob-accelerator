@@ -47,6 +47,12 @@ paths:
 
 A rule that must never be missed: add one line to CLAUDE.md "Hard rules" too.
 
+## Change lint rules
+
+Edit `gdlintrc` in the project root. Its `disable:` list turns gdlint rules off for the editing
+hooks, the pre-commit hook and `tools/dev.sh lint` alike. The kit turns off `unused-argument`,
+because Godot already warns about an unused parameter and its own script template has one.
+
 ## Protect more paths
 
 Godot's own files (`.godot/`, `*.import`, `*.uid`) and secrets are guarded by the path guard

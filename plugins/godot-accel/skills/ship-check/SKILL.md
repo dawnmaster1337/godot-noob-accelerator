@@ -23,7 +23,7 @@ milestone).
 2. **Checks, then play:** every check, `tools/dev.sh check` (or the project's test command in
    CLAUDE.md); the per-step runs were only the targeted ones. A fixed bug: update
    `docs/known-bugs.md`; a check added for that fix is proven by reverting the fix once and
-   watching it fail (`.claude/rules/showing-work.md`).
+   watching it fail (`.claude/rules/checks.md`).
    Then play-test the change:
    - with a `playtester` agent in `.claude/agents/`: delegate to it with the intent above and a
      concrete scenario that exercises the change;

@@ -61,6 +61,21 @@ headless() {
 	limit "$seconds" "$GODOT" --headless --path "$GAME" "$@" </dev/null
 }
 
+# sandbox <cmd...>: a game run with user:// in a fresh throwaway folder, so a check never reads or
+# writes the player's real saves and settings, and always starts from none. Godot puts user://
+# under $XDG_DATA_HOME on Linux (4.7.2); macOS and Windows still use the real folder.
+sandbox() {
+	local dir code
+	dir=$(mktemp -d) || return 1
+	(
+		export XDG_DATA_HOME="$dir"
+		"$@"
+	)
+	code=$?
+	rm -rf "$dir"
+	return "$code"
+}
+
 need_godot() {
 	command -v "$GODOT" >/dev/null 2>&1 && return 0
 	echo "$GODOT is not on your PATH, or set GODOT to the engine binary (docs/guides/setup-new-machine.md, step 1)"
@@ -120,7 +135,7 @@ engine_errors() {
 run_check() {
 	local scene=$1 log code errors why
 	log=$(mktemp)
-	headless 120 "res://$scene" >"$log" 2>&1
+	sandbox headless 120 "res://$scene" >"$log" 2>&1
 	code=$?
 	errors=$(engine_errors "$log")
 	if [ "$code" -ne 0 ] || [ -n "$errors" ]; then
@@ -147,7 +162,7 @@ run() {
 	local log code errors scene=()
 	[ $# -gt 0 ] && scene=("res://${1#res://}")
 	log=$(mktemp)
-	headless 60 --quit-after 600 "${scene[@]}" >"$log" 2>&1
+	sandbox headless 60 --quit-after 600 "${scene[@]}" >"$log" 2>&1
 	code=$?
 	errors=$(engine_errors "$log")
 	tail -20 "$log"
@@ -170,9 +185,9 @@ gut_check() {
 	[ $# -gt 0 ] || set -- ""
 	for sel in "$@"; do
 		if [ -n "$sel" ]; then
-			headless 600 "${args[@]}" "-gselect=$sel" >"$log" 2>&1
+			sandbox headless 600 "${args[@]}" "-gselect=$sel" >"$log" 2>&1
 		else
-			headless 600 "${args[@]}" >"$log" 2>&1
+			sandbox headless 600 "${args[@]}" >"$log" 2>&1
 		fi
 		code=$?
 		if [ "$code" -ne 0 ] || grep -q "SCRIPT ERROR" "$log"; then
@@ -197,7 +212,7 @@ gdunit4_check() {
 	for sel in "$@"; do
 		target=res://tests
 		[ -n "$sel" ] && target="res://tests/${sel%_test}_test.gd"
-		(cd "$GAME" && GODOT_BIN=$(command -v godot) limit 600 bash addons/gdUnit4/runtest.sh \
+		(cd "$GAME" && GODOT_BIN=$(command -v "$GODOT") && export GODOT_BIN && sandbox limit 600 bash addons/gdUnit4/runtest.sh \
 			--headless --ignoreHeadlessMode -a "$target") >"$log" 2>&1 </dev/null
 		code=$?
 		if { [ "$code" -ne 0 ] && [ "$code" -ne 101 ]; } || grep -q "SCRIPT ERROR" "$log"; then
@@ -556,8 +571,13 @@ tidy() {
 			echo "$f"
 		done)"
 	section "Scripts over 300 lines (split out a helper as its own change: lint fails at 1000)" \
-		"$(git ls-files '*.gd' 2>/dev/null | grep -v "^${G}addons/" | while IFS= read -r f; do
+		"$(git ls-files '*.gd' '*.cs' 2>/dev/null | grep -v "^${G}addons/" | while IFS= read -r f; do
 			[ "$(wc -l <"$f")" -gt 300 ] && echo "$f ($(wc -l <"$f" | tr -d ' ') lines)"
+		done)"
+	# Tool scripts (bake, export, review) grow outside the game folder. tools/dev.sh is the kit's.
+	section "Tool scripts over 1000 lines (split by theme, one module per change)" \
+		"$(git ls-files '*.py' 'tools/*.sh' 2>/dev/null | grep -vE "(^|/)addons/|^tools/dev\.sh$" | while IFS= read -r f; do
+			[ "$(wc -l <"$f")" -gt 1000 ] && echo "$f ($(wc -l <"$f" | tr -d ' ') lines)"
 		done)"
 	section "Finished plans still in docs/plans/ (move them to docs/archive/plans/)" \
 		"$(for f in docs/plans/*.md; do
@@ -605,8 +625,8 @@ budget() {
 					echo "over budget: $f $size/$limit characters"
 					problems=$((problems + 1))
 				elif [ $((size * 20)) -gt $((limit * 19)) ]; then
-					# Within 5%: it passes, but the next addition must trim in the same edit.
-					echo "near budget: $f $size/$limit characters ($((limit - size)) left)"
+					# Within 5%: it passes, but the next addition trims it back to 90% in the same edit.
+					echo "near budget: $f $size/$limit characters ($((limit - size)) left; an addition trims it to $((limit * 9 / 10)))"
 				fi
 			done
 		done < <(budget_rules)

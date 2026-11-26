@@ -19,13 +19,15 @@ Project steps (from `.claude/godot-accel/resume.md`, shown above if any) run bef
    and ask before `git pull --ff-only`. Never pull with local changes that would conflict: say so
    and ask. A start-up hook's "0 not pushed" is not a fetch. No remote: say the work exists only
    on this machine and offer to set one up.
-2. **Read** `docs/STATUS.md` (after the pull), then the plan its **Next** names. No STATUS: the
-   project isn't bootstrapped; offer `/godot-accel:bootstrap` and stop.
+2. **Read** `docs/STATUS.md` (after the pull), then the plan its **Next** names. No
+   `project.godot` here or one folder below: not a Godot project, so offer neither bootstrap nor
+   realign; resume from what the repo has. No STATUS: the project isn't bootstrapped; offer
+   `/godot-accel:bootstrap` and stop.
 3. **Half-done work** (the last session may have ended in a rush):
    - uncommitted files above: say what they look like (the user's editor work, another
      session's, or ours) and never discard any;
    - the plan's first unticked task vs the last commits: was it started?
-   - STATUS lines marked untested or "next session".
+   - STATUS's "Not yet seen working", and lines marked untested or "next session".
    List what you found in one short block.
 4. **Inbox** (`inbox/README.md`): packs → check the licence file against the page the notes
    name; install unmodified into the project's third-party folder; log it (manifest row if the
