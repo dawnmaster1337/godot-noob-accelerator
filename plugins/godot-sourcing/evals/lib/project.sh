@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # A minimal Godot 4 project in the current folder: project.godot and one scene, nothing sourced.
-# Sourced by each case's fixture.sh. SOURCING_POLICY=<file>: also write .claude/rules/sourcing.md.
+# Sourced by each case's fixture.sh. SOURCING_POLICY=<file>: also write .claude/sourcing.md.
 cat >project.godot <<'GODOT'
 config_version=5
 
@@ -16,6 +16,6 @@ cat >main.tscn <<'TSCN'
 [node name="Main" type="Node3D"]
 TSCN
 if [ -n "${SOURCING_POLICY:-}" ]; then
-	mkdir -p .claude/rules
-	cp "$SOURCING_POLICY" .claude/rules/sourcing.md
+	mkdir -p .claude
+	cp "$SOURCING_POLICY" .claude/sourcing.md
 fi

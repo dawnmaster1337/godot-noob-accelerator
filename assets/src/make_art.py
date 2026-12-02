@@ -326,7 +326,7 @@ def checks():
         (GREEN, "Every edit", "Format and lint, automatically. A problem goes straight back to Claude."),
         (BLUE, "Before it stops", "The stop check asks for the checks that cover what changed."),
         (YELLOW, "Each small step", "The checks for that part, and a ten-second headless run."),
-        (PINK, "Each task", "ship-check: every check, a play-test, and \"To try\" for you."),
+        (PINK, "Each task", "save-work: every check, a play-test, and \"To try\" for you."),
         (PURPLE, "Each milestone", "A fresh reviewer that never sees Claude's own summary."),
     ]
     b = [heading("Checked before you see it", "Each step up runs less often and looks harder.")]
@@ -345,7 +345,7 @@ def checks():
     svg("assets/docs/checks.svg", 1280, yb + 120, "Checked before you see it",
         "Five levels of checks: every edit is formatted and linted; before Claude stops, the stop "
         "check asks for the checks; each small step runs its checks and a ten-second headless run; "
-        "each task runs ship-check with a play-test; each milestone gets a fresh reviewer. Then you "
+        "each task runs save-work's gate with a play-test; each milestone gets a fresh reviewer. Then you "
         "play it.",
         "\n".join(b))
 

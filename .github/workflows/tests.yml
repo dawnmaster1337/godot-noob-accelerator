@@ -13,8 +13,14 @@ jobs:
   tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    # The latest stable must pass; the next release's candidate is a warning, not a failure.
+    strategy:
+      fail-fast: false
+      matrix:
+        godot: ["4.7.2-stable", "4.8-rc1"]
+    continue-on-error: ${{ matrix.godot != '4.7.2-stable' }}
     env:
-      GODOT_VERSION: 4.7.2
+      GODOT_VERSION: ${{ matrix.godot }}
       GUT_TAG: v9.7.1
       GDUNIT_TAG: v6.2.2
     steps:
@@ -25,10 +31,11 @@ jobs:
 
       - name: Godot
         run: |
+          # Stable builds are on godotengine/godot; pre-releases only on godotengine/godot-builds.
           curl -fsSL -o "$RUNNER_TEMP/godot.zip" \
-            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
           unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
-          sudo install -m 755 "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" /usr/local/bin/godot
+          sudo install -m 755 "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
           godot --version
 
       - name: gdtoolkit, shellcheck, jq

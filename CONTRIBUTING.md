@@ -16,6 +16,11 @@ Thanks for helping. The kit improves from what real projects run into.
 - **Not engine knowledge.** How to build a Godot system belongs in
   [GodotPrompter](https://github.com/jame581/GodotPrompter); link to it instead.
 - **Every rule needs a why:** say what went wrong without it.
+- **A rule earns its place.** It went wrong in more than one project, Claude doesn't already do
+  it unprompted, and nothing cheaper can hold it. Cheapest first: a check, setting or hook; a
+  step in a skill; a path-scoped rule; and only last a line that loads every session. What a new
+  project loads every session (CLAUDE.md plus rules without `paths:`) stays under 9,000
+  characters (`tests/run.sh` checks): a new always-loaded line retires or merges another.
 - **Budgets:** each skill and agent under 4,000 characters (`bootstrap` and `realign`, run once
   per project, excepted); the generated `CLAUDE.md` under 200 lines. A skill's body loads only
   when it runs, so the number is a nudge toward steps and pointers, not a target. Prefer a
@@ -42,10 +47,11 @@ tests/run.sh
 
 It builds throwaway projects from the templates and runs every `tools/dev.sh` verb, the plugin's
 hooks and the git hooks against them, failure cases included, plus `claude plugin validate`,
-`bash -n`, shellcheck and the `.githooks` copy check. It needs `godot` and gdtoolkit on PATH. CI
+`bash -n` and shellcheck. It needs `godot` and gdtoolkit on PATH. CI
 (`.github/workflows/tests.yml`) runs it on every push, with real GUT and gdUnit4 as well.
 
-The repo's own `.githooks/` is a copy of the template: change the template, then copy it over.
+To run the kit's own git checks on your clone of this repo:
+`git config core.hooksPath plugins/godot-accel/skills/bootstrap/templates/dot-githooks`.
 
 Then try it end to end (the smoke test in [docs/customising.md](docs/customising.md#testing-changes)).
 Evals live in `plugins/godot-accel/evals/`; they make real model calls, so run them only when
@@ -73,9 +79,9 @@ themes, and only the `Theme` changes.
 ## godot-sourcing
 
 The second plugin holds **where to look and which licences are safe**, never assets. It never
-leans towards finding or building: it asks the user which, first. godot-accel
-lists it in `dependencies`, so installing the kit installs it: one install for a beginner, while
-the kit stays process and godot-sourcing keeps its own version and MCP server. The same
+leans towards finding or building: it asks the user which, first. It is optional
+(installed on its own, `/plugin install godot-sourcing@godot-accel`): it connects to a
+third-party server each session, so the user chooses it. The same
 rules apply (budgets, a why for every rule). Its `skills/find-assets/sources.md` describes other
 people's sites and APIs, which change: when one answers differently, fix the line and its date.
 Its evals need the web: `claude plugin eval plugins/godot-sourcing --scaffold --allow-tools Bash

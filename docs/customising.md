@@ -14,7 +14,7 @@ and both versions show up in the skill list. Instead write the extra steps in
 |---|---|
 | `.claude/godot-accel/resume.md` | before the report |
 | `.claude/godot-accel/save-work.md` | before the commit |
-| `.claude/godot-accel/ship-check.md` | after the checks and play-test |
+| `.claude/godot-accel/show-work.md`, `parallel-work.md`, `paid-tools.md` | read by that skill whenever it runs: your own bullets for showing work, agents or paid calls |
 | `.claude/godot-accel/trim-context.md` | after the stale-paths step |
 
 ```markdown

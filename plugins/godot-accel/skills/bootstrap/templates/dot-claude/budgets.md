@@ -13,7 +13,7 @@ docs read only when needed (research, registers).
 
 | File | Budget | Trim by |
 |---|---|---|
-| `CLAUDE.md` | 8,000 | move detail into rules or the doc it points to; keep rules, not explanations |
+| `CLAUDE.md` | 6,000 | move detail into rules or the doc it points to; keep rules, not explanations |
 | `docs/STATUS.md` | 5,000 | done items → delete (git keeps them); queues → the plan |
 | `.claude/memory/MEMORY.md` | 3,000 | over about 30 lines → merge related memories; delete ones the docs now cover |
 | `.claude/memory/*.md` (each) | 1,200 | one fact, its why, how to apply; no diary |

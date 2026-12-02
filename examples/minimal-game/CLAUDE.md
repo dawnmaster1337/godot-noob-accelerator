@@ -57,5 +57,5 @@ of a session.
 
 ## Commands
 
-- `tools/dev.sh check` · `tools/dev.sh lint` · `tools/dev.sh stale`
+- `tools/dev.sh check` · `tools/dev.sh lint` · `tools/dev.sh audit`
 - `godot --path . -e` opens the editor; `godot --path .` runs the game.

@@ -21,7 +21,6 @@ links to it, and the old record's status line links back. Its index row goes in 
 One row per record, newest first. Date = the record's file name date; Topic links the file
 (`[topic](YYYY-MM-DD-topic.md)`); Status = the first word of the record's **Status:** line
 (`**Status:** Accepted` is read as decided).
-`tools/dev.sh conform` checks the rows against the records.
 
 | Date | Topic | Status | The rule in one line |
 |---|---|---|---|

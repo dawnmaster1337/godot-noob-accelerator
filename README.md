@@ -129,7 +129,8 @@ Not sure what Claude means? Say **"explain like I'm new"**.
 Before Claude makes a model, a shader, a texture or an addon, it asks whether you'd like a
 ready-made one or one built for you. It doesn't push either way. Choose **find**, and it shows up
 to five free options you're allowed to use in a game you sell, waits for your pick, and writes
-down the credit. This comes with the kit as a second plugin, `godot-sourcing`.
+down the credit. This is the kit's optional second plugin, `godot-sourcing`:
+`/plugin install godot-sourcing@godot-accel`.
 
 ## Install
 
@@ -174,9 +175,9 @@ helps you. It works for our own games. It might not work for yours. If it doesn'
 | 🐢 **Slower** | Claude asks questions and runs checks before showing you things |
 | ✅ **What a pass means** | Every script, scene, resource and shader loads, and your main scene runs for a second without an error. Not that the game is fun, or finished |
 | 🧪 **Proof** | Our tests show Claude *follows* the process. Nobody has yet measured whether games come out better than with plain Claude Code |
-| 📦 **Files** | About 13 you'll see (notes, a check script, a smoke test, lint settings) and 22 hidden ones (Claude's rules, git checks). More appear only when your game needs them |
+| 📦 **Files** | About 13 you'll see (notes, a check script, a smoke test, lint settings) and 17 hidden ones (Claude's rules, git checks). More appear only when your game needs them. What Claude reads every session is kept small: about 7,000 characters in a new project |
 | 🐧 **Tested on** | Linux so far. Windows and macOS should work; nobody has run the whole kit there yet |
-| 🌐 **Connects to** | `godot-sourcing` connects each session, as it starts, to a free third-party asset search: the [3D Asset Server](https://3d.shep.bot/docs) (no account; [its privacy policy](https://3d.shep.bot/privacy)). It gets your search words only when you choose to find something. It can't be switched off on its own while the kit is on |
+| 🌐 **Connects to** | `godot-sourcing`, if you install it, connects each session, as it starts, to a free third-party asset search: the [3D Asset Server](https://3d.shep.bot/docs) (no account; [its privacy policy](https://3d.shep.bot/privacy)). It gets your search words only when you choose to find something. Uninstall it and nothing connects |
 | 💸 **Cost** | The kit is free. Claude Code needs a paid Claude plan |
 
 ## Guides
@@ -211,7 +212,7 @@ if it's just "I gave up at step 2". Your project learned something? Type
   `claude plugin marketplace add 'dawnmaster1337/godot-noob-accelerator#<branch>'` and
   `claude plugin update godot-accel@godot-accel`. Remove the `ref` to go back. Don't run
   `marketplace remove`: it uninstalls the kit and rewrites the project's settings.
-- **Kit installed before 0.6.0?** `/plugin install godot-sourcing@godot-accel` adds find-or-build.
+- **Find-or-build:** `/plugin install godot-sourcing@godot-accel` adds it (optional).
 - [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 </details>

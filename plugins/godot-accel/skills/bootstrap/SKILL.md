@@ -66,11 +66,11 @@ Templates: `${CLAUDE_SKILL_DIR}/templates/`. In there `dot-claude/` means `.clau
    them.
 4. **Write** each **setup** file of the map (first-use templates stay in the kit): copy, fill the placeholders, keep or delete each `{{#X}}…{{/X}}` block
    (keep the inside when X is on; delete the marker lines either way: each marker has a line of its own). Leave no `{{…}}` behind except
-   in `docs/` example rows. The filled CLAUDE.md must stay under 200 lines and 8,000 characters.
+   in `docs/` example rows. The filled CLAUDE.md stays under 200 lines and its `.claude/budgets.md` budget.
    Write the plugin's version (`${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`) into
    `.claude/godot-accel/kit-version`, so `update` and the session-start card know it.
    Answer 9 given → run `godot-sourcing:find-assets` with `policy: make=<kinds, or none>`: it
-   writes `.claude/rules/sourcing.md` with the default licence line, and stops.
+   writes `.claude/sourcing.md` with the default licence line, and stops.
 5. **Finish the setup** (ask before each): `chmod +x tools/dev.sh .githooks/pre-commit
    .githooks/commit-msg .githooks/pre-push` (git ignores a hook that isn't executable);
    `git init` if not a repo; turn on the git checks with `git config core.hooksPath .githooks`
@@ -89,8 +89,9 @@ Templates: `${CLAUDE_SKILL_DIR}/templates/`. In there `dot-claude/` means `.clau
 7. **Summary** (short): what was created or appended, what was skipped and why, then next steps:
    read `docs/guides/start-here.md`; say **save work** to commit this setup; describe the first
    thing to build (it starts `plan-feature`). If GodotPrompter's skills aren't in your skill list,
-   recommend installing it (kit README, "More"); if `godot-sourcing:find-assets` isn't either
-   (a kit installed before 0.6.0), give its install line: `/plugin install godot-sourcing@godot-accel`.
+   recommend installing it (kit README, "More"); if `godot-sourcing:find-assets` isn't either,
+   mention it as optional (it connects to a third-party asset search each session):
+   `/plugin install godot-sourcing@godot-accel`.
 
 ## File map
 
@@ -101,10 +102,9 @@ copies it from these templates, as the shape's Made column says.
 | Template | Target | When |
 |---|---|---|
 | `CLAUDE.md` | same | setup |
-| `dot-claude/rules/working-with-user.md`, `handing-over.md`, `git.md`, `showing-work.md`, `parallel-work.md`, `checks.md`, `docs.md`, `scenes.md`, `tuning.md` | `.claude/rules/` | setup |
+| `dot-claude/rules/working-with-user.md`, `checks.md`, `docs.md`, `scenes.md`, `tuning.md` | `.claude/rules/` | setup |
 | `dot-claude/rules/gdscript.md` / `csharp.md` | `.claude/rules/` | setup, by language (both: both) |
 | `dot-claude/rules/godot-mcp.md`, `dot-claude/agents/playtester.md` | `.claude/…` | setup, MCP named |
-| `dot-claude/rules/paid-tools.md` | `.claude/rules/` | setup, spend gate picked |
 | `dot-claude/memory/*`, `budgets.md`, `protected-paths.txt` | `.claude/` | setup |
 | `dot-claude/godot-accel/shape.md` | `.claude/godot-accel/` | setup (its canon, standards and manifest rows only if picked) |
 | `dot-claude/start-guard.md` | `.claude/` | setup if standards picked; else first use |

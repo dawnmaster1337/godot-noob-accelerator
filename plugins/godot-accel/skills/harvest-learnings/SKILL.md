@@ -26,7 +26,10 @@ version: `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`.
    `.claude/`, and the docs layout. The git log above shows what got corrected over time.
 2. **Keep only lessons that would help any project** using the kit: a rule the user had to ask
    for twice, a step every save needed, a check that caught real bugs, a template section nobody
-   used, a budget that was too tight. Drop anything that only makes sense for this game.
+   used, a budget that was too tight. Drop anything that only makes sense for this game, and
+   anything Claude already does unprompted. Say for each where it should live: a check or a
+   setting first, then a skill step, a path-scoped rule, and only last a line that loads every
+   session (the kit admits one of those only by retiring another).
 3. **Strip all project content:** no game name, story, characters, places, item or asset names,
    file paths unique to this project, people's names, usernames, emails, URLs, keys or machine
    details. Replace an example with a tiny invented one, marked *example*. Re-read each body for

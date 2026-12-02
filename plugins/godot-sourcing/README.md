@@ -8,7 +8,7 @@ When you ask for something to look or feel better, or Claude is about to write a
 mesh or build a common system, it:
 
 1. asks you first: find a ready-made one, or build it here? Neither is recommended; it's your
-   call. Your project's policy (`.claude/rules/sourcing.md`) can answer for a kind ahead of time:
+   call. Your project's policy (`.claude/sourcing.md`) can answer for a kind ahead of time:
    always build it, always find it, or ask (the default);
 2. if you chose to find one: searches the sources for that kind: the 3D Asset Server (26 sites, including Poly Haven,
    ambientCG and Kenney), Godot Shaders, the Asset Store and Asset Library, GitHub, awesome-godot

@@ -9,5 +9,5 @@
 - Only one session drives the editor at a time.
 - **Driven input can miss:** a synthetic key event may carry no typed character, so text entry
   never fires from it. Before writing that something doesn't work, confirm the input reached it;
-  else test it by hand (`.claude/rules/showing-work.md`).
+  else test it by hand.
 - New quirks go into `docs/guides/quirks.md` "Editor and MCP".

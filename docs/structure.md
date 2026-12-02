@@ -2,11 +2,11 @@
 
 <img src="../assets/docs/tree.svg" alt="A file tree of a game with the kit. Claude reads CLAUDE.md, .claude/rules/ and .claude/memory/. You read docs/STATUS.md, docs/plans/, docs/decisions/, docs/known-bugs.md, docs/guides/start-here.md and use inbox/. tools/dev.sh, tests/ and .githooks/ run on their own." width="100%">
 
-Bootstrap writes the **setup** files: about 13 you'll see and about 22 in hidden folders. The
+Bootstrap writes the **setup** files: about 13 you'll see and about 17 in hidden folders. The
 **first use** files stay in the kit until your game needs them (the first decision, the first
 system page, another agent joining); then the step that needs one copies it from the kit's
 templates. The shape (`.claude/godot-accel/shape.md`) marks each home setup or first use, and
-`tools/dev.sh conform` only asks for a first-use home once it exists.
+`tools/dev.sh audit` only asks for a first-use home once it exists.
 
 Bootstrap never overwrites: for a file you already have it shows the difference and asks (keep
 yours, append a delimited section, or replace on your word). "Optional" files are written only
@@ -26,18 +26,13 @@ when you pick them.
 
 | File | Made | Why |
 |---|---|---|
-| `rules/working-with-user.md` | setup | One question at a time with recommendations, APR, stale question lists, echo requests back, recording answers, paused plans (offered options included), an adopted tool's own features first, timeboxed polish, trigger words |
-| `rules/handing-over.md` | setup | Stills first, clips only when asked; committed screenshots wait for a settled look; a sheet of candidates for a fault you can't name; show neutrally, never rate it either way; no redo before the user's verdict; one piece then a review; "open X, try Y", with the user's first action tried first; steps for the user last; a final message that stands alone |
-| `rules/git.md` | setup | Fetch and ask before pulling; commit on yes; stage by path; no blanket destructive commands; a regenerated file that didn't really change is reverted; a commit is not a release; review tools live in `tools/`; secrets never in chat |
-| `rules/parallel-work.md` | setup | Subagents, sessions and long jobs: one worktree each, the files each owns, its own logs, one build lock; delegated work checked; news at each milestone of long work; one runner per command; worktree cleanup |
-| `rules/showing-work.md` | setup | Checks before the user sees anything, quoted; repeated features measured for variety; UI seen before "works" (else listed in STATUS as not yet seen); driven input and the ruler doubted, sizes quoted from the render; findings sorted into defects (fixed first) and taste (shown) |
+| `rules/working-with-user.md` | setup | The one rule file that loads every session: one question at a time with a recommendation (APR), echo requests back, plain words, record answers, feel feedback goes to tuning first, one piece at a time, "open X, try Y", a final message that stands alone |
 | `rules/docs.md` (`paths: docs/**` …) | setup | One home per fact, naming, fixing every copy, budgets, one term per thing |
 | `rules/scenes.md` (`paths: *.tscn, *.tres, **/project.godot`) | setup | Engine-owned files, moving or deleting a script with its `.uid`, third-party plugins, `.tres` diffs, input actions |
 | `rules/tuning.md` (`paths: *.tres, *.tscn, tuning scripts`) | setup | Feel values in `Tuning` Resources; change the preset, not only the default; the user's hand edits are theirs; say how much more fits |
 | `rules/checks.md` (`paths: tests/**, tools/**`) | setup | Break a new check to prove it, past its threshold; pipelines from empty; every failure named; checks never touch your real saves; scripts name the tools they need |
 | `rules/gdscript.md` / `csharp.md` (`paths: *.gd` / `*.cs`) | setup | Language rules, loaded only when Claude touches those files |
 | `rules/godot-mcp.md` *(optional)* | setup | "Never work blind" when an editor MCP server is used |
-| `rules/paid-tools.md` *(optional)* | setup | Spend gate for any paid API; reuse means the approved result's saved recipe; a predicted failure is never the recommendation; assemble before re-rolling; stop spending when approval fails |
 | `memory/MEMORY.md`, `memory/README.md` | setup | The project's memory index (imported by CLAUDE.md, so it loads on every machine with nothing to set) and its format |
 | `budgets.md` | setup | Character budgets. A commit is refused only for a file read every session that is over; the rest are a warning |
 | `godot-accel/shape.md` | setup | **The project's shape:** each home's path, kind (live, plan, history), headings, entry format, and whether bootstrap makes it or it waits for first use. Add a row for a home of your own |
@@ -74,15 +69,16 @@ when you pick them.
 | File | Made | Why |
 |---|---|---|
 | `inbox/README.md`, `inbox/.gdignore` | setup | The drop box; Godot ignores it, git tracks only the README |
-| `tools/dev.sh` | setup | `check` (refresh when files changed, then every or the named headless checks, GUT or gdUnit4 too; fails when nothing ran), `run` (the game headless for about ten seconds), `refresh`, `lint`, `stale`, `conform`, `budget`, `tidy`. On Linux every game run gets a throwaway `user://` folder, so checks never touch your real saves |
+| `tools/dev.sh` | setup | `check` (refresh when files changed, then every or the named headless checks, GUT or gdUnit4 too; fails when nothing ran), `run` (the game headless for about ten seconds), `refresh`, `lint`, `budget`, and `audit` (dead paths in the docs, docs off the shape, unused or stray files). On Linux every game run gets a throwaway `user://` folder, so checks never touch your real saves |
 | `tests/smoke_check.gd`, `.tscn` | setup | Loads every script, scene, resource and shader, then plays the main scene for a second; any error Godot prints fails it (a missing node, a failed load, a shader that doesn't compile, `push_error`), named by file. The pattern each system's own check copies; an error a check expects on purpose goes in `tests/expected_errors.txt` |
 | `.githooks/` | setup | Do nothing until `git config core.hooksPath .githooks` (per clone). `pre-commit`: lint, format, no `.godot/`, `.env` or key-shaped strings, budgets. `pre-push`: hands over to git-lfs. The identity checks are the maintainer's own tool and run only where `~/.config/identity-guard/` exists (`.githooks/README.md`) |
 
 ## In the plugin (not copied; updated with the plugin)
 
-Skills (`resume`, `plan-feature`, `ship-check`, `save-work`, `trim-context`, `project-audit`,
-`canon-check`, `harvest-learnings`, `bootstrap`, `realign`, `update`), agents (`adversarial-reviewer`,
-`design-reviewer`, `canon-reviewer`) and hooks (session start, a per-message reminder of rules you
+Skills (`resume`, `plan-feature`, `save-work`, `show-work`, `parallel-work`, `paid-tools`,
+`trim-context`, `canon-check`, `update`, and the ones you type: `bootstrap`, `realign`,
+`project-audit`, `harvest-learnings`), agents (`adversarial-reviewer`, `design-reviewer`) and
+hooks (session start, a per-message reminder of rules you
 had to repeat, a path guard for the editing tools, format + lint, and a stop check that asks for
 the headless checks after game files changed). Project-specific steps for a kit skill go in
 `.claude/godot-accel/<skill>.md` (`docs/customising.md`).

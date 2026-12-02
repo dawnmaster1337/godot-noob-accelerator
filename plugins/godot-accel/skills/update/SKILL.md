@@ -42,9 +42,8 @@ version: `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`. The project's versi
    `settings.json` entries: auto mode can't write that file, so give the user the command.
    **Over budget** → name file and overage, ask (retire a duplicate, or raise its budget row);
    never cut their content to fit.
-6. **Prove it:** `tools/dev.sh check`, `lint all`, `stale`, `budget`, `conform`; quote them. A
+6. **Prove it:** `tools/dev.sh check`, `lint all`, `audit`, `budget`; quote them. A
    failure the update caused → fix it; a `conform` problem it didn't → offer `realign`.
 7. **Record:** the plugin's version into `.claude/godot-accel/kit-version`. Report: added,
-   merged, kept as theirs, still open. `godot-sourcing:find-assets` not in your skill list → give
-   `/plugin install godot-sourcing@godot-accel`; in it but no `.claude/rules/sourcing.md` → ask
-   bootstrap's question 9 and do its step 4 line. Then `save-work` (commit on yes).
+   merged, kept as theirs, still open. `godot-sourcing:find-assets` in your skill list but no
+   `.claude/sourcing.md` → ask bootstrap's question 9 and do its step 4 line. Then `save-work` (commit on yes).

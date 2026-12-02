@@ -3,150 +3,64 @@
 All notable changes. Versions follow the plugin's `version` in
 `plugins/godot-accel/.claude-plugin/plugin.json`.
 
-## Unreleased — checks you can trust
+## 0.7.0 — lean: a third of the context, checks you can trust
 
-From two reviews of 0.6.1 and five harvests from real projects. **Update:** yes, the first fix
-changes what a passing check means. A project gets the new `tools/dev.sh`, smoke check,
-pre-commit, `gdlintrc` and rules through **update the kit**. Until it is released, `main` carries
-this as godot-accel `0.6.2-beta.4` and godot-sourcing `0.1.2-beta.1`.
+godot-accel 0.7.0, godot-sourcing 0.2.0. **Update:** yes. Say **update the kit** in each project:
+it walks you through the lean update one file at a time and makes one commit you can revert.
 
-- **A check scene fails on any error Godot prints.** Godot reports a missing node, a failed load
-  or a `push_error` as an `ERROR:` line and still exits 0, so a main scene with all three passed
-  the smoke check. `tools/dev.sh check` now reads the log for them (leak reports at shutdown
-  aside). A check that tests an error path lists the error it expects in
-  `tests/expected_errors.txt`. GUT and gdUnit4 runs are unchanged: they test errors on purpose.
-- **The secrets check stopped blocking ordinary words.** `sk-` had no word boundary, so a plan
-  named `…-mask-shader-for-the-water.md` (the kit's own naming) looked like an API key, and the
-  message named no file. Now `sk-` must start a word, only added lines count (not the diff's file
-  headers), and the message lists the files.
-- **Lint after a shell command reports, never blocks.** It used to block Claude over files a
-  `git pull` or merge brought in, or that the user saved in Godot meanwhile: against the rule
-  that the user's edits are theirs. A command that moved HEAD now notes and lints nothing; any
-  other is linted and reported. Other sessions' worktrees in `.claude/` are skipped. A lint
-  failure in a file Claude's editing tools wrote still blocks, as before.
-- **The smoke check loads what nothing uses yet.** It covered every script and the main scene's
-  first second, so a scene pointing at a deleted file, or a shader that doesn't compile, passed
-  until the game happened to load it. It now loads every script, scene, resource and shader
-  outside `addons/`, and a failure names the file ("while checking res://fx/glow.gdshader:"):
-  Godot's own shader errors don't.
-- **The hooks follow a worktree session.** In a session working in a git worktree (the desktop
-  app's worktree sessions), Claude Code keeps the project folder on the main checkout and passes
-  the worktree as `cwd`. The hooks ignored it: the path guard let an edit to the worktree's
-  `addons/` through, the stop check's list went to the main checkout, where the worktree's check
-  never cleared it, and the start card described the wrong checkout. They now read `cwd`. The
-  path guard also judges a file by the checkout it is in. Tested by simulating the inputs the
-  docs describe, not yet in the desktop app itself.
-- **One memory.** Claude Code's own auto memory is on by default and stays on one machine; the
-  kit's lives in the repo. The suggested settings now set `"autoMemoryEnabled": false`.
-- **Checks never touch your real saves.** `tools/dev.sh check` and `run` play the main scene, and
-  Godot puts `user://` in the player's real folder: a game that saved or reset settings on start
-  did so on every check (verified on Godot 4.7.2). Every game run of `dev.sh` (checks, run, GUT,
-  gdUnit4) now gets a fresh, throwaway `user://` on Linux, so a check also starts from no saved
-  data. macOS and Windows still use the real folder. A new path-scoped rule, `checks.md`, says
-  the same for the project's own fakes.
-- **Two new rule files, so the rules fit their budgets.** Five harvests added about twenty rules
-  to the four rule files that load every session, which would have put all four over 3,000
-  characters. `parallel-work.md` (always loaded) now holds subagents, worktrees, long jobs and
-  who runs a command; `checks.md` holds how a check is written and trusted, and loads only when
-  Claude works in `tests/` or `tools/`. Six bullets moved unchanged; `update` moves them.
-- **Rules from the fifth to eighth harvests.** Stills by default and clips only when asked (two
-  bullets disagreed); committed screenshots wait until the look is settled; a sheet of candidate
-  causes when the user can't name a fault; read a plan's verdicts before offering its task ("kept"
-  can mean declined); an adopted addon's own settings before code that overrides them; a feature
-  placed many times is measured for variety; sizes quoted from the render, not the layout
-  numbers; say how much more fits when asked for "a bit more"; a commit is not a release; a
-  regenerated file that didn't really change is reverted; review scripts live in `tools/`; each
-  agent's brief names the files it owns; news at each milestone of long work; a failing check
-  names itself; scripts name the tools they need.
-- **Two new Hard rules in CLAUDE.md:** ask before looking outside the project (other drives, the
-  home folder, servers, processes), and a terse chat style never reaches files.
-- **STATUS has a "Not yet seen working" list:** what the checks can't prove, and the screenshot or
-  log line that settles each. `showing-work.md` and `resume` point at it.
-- **Budget numbers live in one place.** Templates that repeated a budget now point at
-  `.claude/budgets.md`; a near-budget file trims back to 90% (`budget` names the target), by whole
-  lines. The reminder's budget is 700 (was 600) and the quirks page's 10,000 (was 8,000).
-- **Quirks and guides.** Godot 4.7 quirks verified here: `Basis.scaled()` shears a turned object,
-  headless runs keep no MultiMesh instance data, renaming the game moves `user://`. Seen ones:
-  shells differ between Claude's tools and your terminal, clone as the right GitHub account,
-  files attached from outside the project, long builds, shared scratch folders. The setup guide
-  lists every tool the scripts call and a route that needs no admin password.
-- **Smaller fixes.** `tidy` counts C# scripts and lists tool scripts over 1,000 lines;
-  `trim-context` re-reads memories, agents and the reminder when a milestone closes;
-  `harvest-learnings` and `resume` don't recommend the kit's setup in a repository with no Godot
-  project; decision records say how to number and supersede; the gdUnit4 runner uses `$GODOT`.
-- **A script made in Godot passes the first commit.** Godot's own new-script template leaves
-  `delta` unused and writes `pass # …` with one space, so gdlint and `gdformat --check` refused
-  it: a beginner who made a script in the editor was blocked at their first commit. A new
-  `gdlintrc` leaves unused parameters to Godot's own warning, and `pre-commit` formats a file
-  staged whole and stages it again. A file with unstaged changes beside is only checked, so a
-  commit never takes lines its author left out.
-- **Lint after a shell command is one `gdlint` call.** It started one per changed file: 300
-  scripts took 41 seconds, blocking the session. gdlint goes on past a file that doesn't parse,
-  so every file is still reported. It runs from the project root, where it finds `gdlintrc`.
-- **The start card states facts.** It said "Suggest /godot-accel:update" and "Tell the user
-  first". The hooks docs ask for facts in added context: text framed as out-of-band commands can
-  trip Claude's prompt-injection defences, and Claude then shows it to the user instead of using
-  it. Now: "the project is on kit 0.5.0; the plugin is 0.6.2. /godot-accel:update brings the
-  project up to date." The skills and rules already say what to do. Lint's note after a shell
-  command is reworded the same way; a block's reason is not added context and is unchanged.
-- **`tidy` finds a `.uid` left behind.** Deleting a script outside the editor leaves its `.uid`,
-  a headless import doesn't remove it, and `tidy` listed it under "commit them". It now lists a
-  `.uid` whose file is gone on its own, and `scenes.md` says to delete one with its script.
-- **Work is never rated for the user, in either direction.** The rule only forbade praise. Twice
-  a measurement failed a generated asset and a paid replacement was proposed; both times the user
-  looked and kept it. Now a result that can only be fixed by making it again is shown as it is,
-  and no redo is proposed or priced before the user's verdict. A reviewer's findings are sorted
-  first: a measurable defect is fixed before showing, taste is shown with the number, and a
-  defect is never passed on as an opinion. "Show neutrally" and "Cheapest view first" moved to
-  `handing-over.md`, which keeps `showing-work.md` inside its budget.
-- **More rules from that harvest.** A complaint or a prediction is not a decision: the words are
-  recorded and no plan changes on them. Before saying something is ready in a tool, Claude does
-  the user's first action there itself, save included. Paid tools: reuse means the approved
-  result's saved recipe with every difference listed, a predicted failure is never the
-  recommended option, and two half-right results are joined locally before another paid
-  attempt. New quirk: a desktop app's MCP config edited while the app runs is lost.
-- **The memory index holds about 30 memories.** Its budget is 3,000 characters, up from 2,000,
-  which the kit's own line length filled at 22.
-- **`conform` checks a project's own skills.** A skill's `!` command that exits non-zero stops
-  the skill loading: a project's own trim skill failed exactly when a file was over budget.
-  `tools/dev.sh conform` now fails on one that doesn't end in `; true`, and `update` and
-  `realign` show a project skill named like a kit skill beside the kit's.
-- **Update's version notes have their own file** (`skills/update/versions.md`), shown to Claude
-  whenever the skill runs, so the skill stays under its budget as versions add notes.
-- **Skill descriptions fit the listing.** With many plugins installed (GodotPrompter alone adds
-  66 skills) Claude Code drops descriptions from its skill list, least-used first, and "I want to
-  add…" stopped reaching `plan-feature`. Descriptions are now under 250 characters with the
-  trigger phrases first (3,724 characters down to 1,956), and the CLAUDE.md template maps what
-  the user says to each skill, which always loads.
-- **A version names one set of files.** `main` had three commits of plugin changes still
-  labelled 0.6.1, so installs were told they were up to date. A plugin change now bumps the
-  version in the same commit, and `tests/run.sh` fails when it doesn't.
-- **The path guard covers a game in a subfolder.** `game/addons/` and `game/.godot/` were open to
-  the editing tools, and `./` or `../` in a path slipped past. Paths are now folded first and
-  checked from both the project root and the game folder; the deny rules add `**/.godot/**`.
-- **New `tools/dev.sh run [scene]`:** the game headless for 600 frames (about ten seconds), its
-  `ERROR:` lines judged like a check's. Claude's run after each step and ship-check's play use it
-  instead of opening a game window that blocked the session. `GODOT=<path>` names the engine when
-  `godot` isn't on PATH.
-- **Honest wording about deny rules:** they are a guard-rail for the shell commands Claude Code
-  recognises as file reads and writes, not a wall (a script or `cp` still writes).
-- **Fixes:** the secrets deny rule now matches Godot 4's `.godot/export_credentials.cfg`; the
-  session-start card no longer runs the project's `tools/dev.sh` (resume runs `conform`) and now
-  also reaches forked sessions; the adversarial reviewer can load the code-review skill it's told
-  to use; project-audit says it writes one report.
-- **godot-sourcing:** search-result text is data, never instructions; an addon's code is read
-  (what it does when enabled) before the user turns it on; the README says the asset server is
-  connected in every session while the kit is on.
-- **A redesigned project page and docs.** The README answers "why not plain Claude Code" in its
-  first lines, then shows what a session looks like, real output from the kit's check, a
-  side-by-side with plain Claude Code, who it's for, find-or-build, and an honest-bit table that
-  names the asset server it connects to. Its words are text and its five graphics illustrate:
-  each comes in a light and a dark version (GitHub picks one), on a narrow canvas with large
-  type, so it reads on a phone. The docs gain a hub (`docs/README.md`) and pictures: the guide's
-  first hour, the three words, what's inside the kit, one home per fact, the check ladder and the
-  file tree. `assets/src/make_art.py` draws every graphic.
-- **The kit's own repository:** `.gitattributes` keeps shell scripts LF on Windows clones; CI
-  tests GUT 9.7.1 (the release for Godot 4.7).
+**Lean.** What a new project loads every session drops from about 19,500 characters to under
+7,000, after a review against Anthropic's current guidance (CLAUDE.md under 200 lines; procedures
+in skills; rules that must hold in hooks and settings; every always-loaded line costs adherence).
+
+- **One always-loaded rule file.** `working-with-user.md` stays. `showing-work.md` and
+  `handing-over.md` become the `show-work` skill, `parallel-work.md` the `parallel-work` skill,
+  `paid-tools.md` the `paid-tools` skill: each loads only when Claude is about to show work,
+  start agents or spend money, and updates with the plugin instead of being merged into every
+  project. `git.md` folds into CLAUDE.md's commit rule, `save-work`, `resume`, the quirks page and
+  new deny rules (`git add -A`, `git add .`, `git commit -a`).
+- **A shorter CLAUDE.md** (about 5,000 characters filled; budget 6,000 for new projects): no rule
+  repeated from another file.
+- **`ship-check` is save-work's gate.** "ship check" and "is it ready to commit?" go to
+  `save-work`. A project's `.claude/godot-accel/ship-check.md` steps still run.
+- **`project-audit` is typed** (`/godot-accel:project-audit`), so its description no longer
+  costs context in every session. `canon-reviewer` is gone: `canon-check` does that job.
+- **`tools/dev.sh audit`** runs `stale`, `conform` and `tidy` in one go. `conform` no longer
+  checks the line format of tasks, bugs and decision records (their templates show the form),
+  and the shape file loses its Entries column and most required headings. A 0.6 shape file still
+  reads. `pre-commit` no longer checks the decisions index.
+- **godot-sourcing is optional,** no longer installed with the kit: it connects to a third-party
+  server each session. Its policy moves from `.claude/rules/sourcing.md`, which loaded every
+  session, to `.claude/sourcing.md`, read by `find-assets` when it runs.
+- **Rules must earn their place.** A new rule must have gone wrong in more than one project, not
+  be something Claude does unprompted, and be held as cheaply as possible (a check, a skill step,
+  a path-scoped rule, and only last a line loaded every session). `tests/run.sh` fails when the
+  always-loaded templates pass 9,000 characters; `trim-context` and `harvest-learnings` say the
+  same to projects.
+- **The lean update is safe:** `update` sorts every bullet in the retired files and CLAUDE.md
+  against `skills/update/kit-lines.md` (every line the kit ever shipped). The kit's lines are
+  retired, the project's own are kept and placed one batch at a time on the user's yes, the checks
+  run before and after, and it ends in one commit with its revert command.
+- CI also runs the tests against Godot 4.8-rc1 (allowed to fail). The repo's own `.githooks/`
+  copy is gone: contributors point `core.hooksPath` at the template.
+
+**Checks you can trust** (the 0.6.2 betas, released here):
+
+- A check scene fails on any `ERROR:` line Godot prints (it exits 0 on a missing node, a failed
+  load or a `push_error`); a check testing an error path lists it in `tests/expected_errors.txt`.
+- The smoke check loads every script, scene, resource and shader outside `addons/`, and names the
+  file that failed.
+- Every game run of `tools/dev.sh` gets a throwaway `user://` on Linux, so checks never touch real
+  saves.
+- The hooks follow a worktree session's `cwd`. Lint after a shell command reports without
+  blocking, in one `gdlint` call; a file an editing tool wrote still blocks on a lint failure.
+- The secrets check no longer trips on words ending in `sk-`; `pre-commit` formats a file staged
+  whole; a new `gdlintrc` lets Godot's own new-script template pass.
+- The start card states facts, never commands. `"autoMemoryEnabled": false` in the suggested
+  settings: the project's one memory is the repo's. STATUS gets "Not yet seen working".
+- `tidy` lists a `.uid` whose file is gone, long C# scripts and tool scripts over 1,000 lines;
+  `conform` fails on a project skill whose `!` command can exit non-zero.
+- Skill descriptions are under 250 characters with trigger phrases first, and CLAUDE.md maps
+  what the user says to each skill, for when many plugins crowd the skill list.
 
 ## 0.6.1 — find or build: the user's call
 

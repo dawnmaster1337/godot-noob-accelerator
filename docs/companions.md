@@ -13,7 +13,8 @@ project's own README is the source of truth.
 
 ## Install
 
-godot-sourcing comes with godot-accel. On its own, or with a kit installed before 0.6.0:
+godot-sourcing is optional, from the same marketplace. It connects to a free third-party asset
+search each session, so it is your choice:
 
 ```
 /plugin marketplace add dawnmaster1337/godot-noob-accelerator

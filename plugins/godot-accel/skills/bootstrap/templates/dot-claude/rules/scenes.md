@@ -15,10 +15,10 @@ paths:
   new uid and every scene that used it fails to load (verified on 4.7.2). In the editor's
   FileSystem dock, Godot moves both and fixes the references. **Deleting** one outside the
   editor: delete its `.uid` too (`git rm a.gd a.gd.uid`); a headless import leaves it behind
-  (`tools/dev.sh tidy` lists a `.uid` whose file is gone).
+  (`tools/dev.sh audit` lists a `.uid` whose file is gone).
 - **Moving a node** (its order or parent) is an editor job, not a small text change. By hand:
   count `[node ` headers before and after; a cut block eats the newline before the next header
-  (`tools/dev.sh tidy` lists headers that no longer start a line).
+  (`tools/dev.sh audit` lists headers that no longer start a line).
 - **A tool that writes a `.tscn`** proves the round trip before saving: `pack()` the tree,
   instantiate the result, compare its node paths with the originals and check the property
   stuck. Any difference → save nothing and say why (`pack()` drops nodes whose owner is wrong).
