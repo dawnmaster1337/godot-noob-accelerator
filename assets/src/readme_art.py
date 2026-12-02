@@ -43,13 +43,13 @@ LIGHT = Theme(
     suffix="", panel="#FFF7EC", edge="#F0E2CA", well="#EAF4FB", card="#FFFFFF", card_edge="#E9DDC8",
     ink="#1E2A44", soft="#55627F", wire="#1E2A44", outline="#1E2A44", bar="#1E2A44",
     bar_text="#FFF7EC", sky=("#FFF4E2", "#E4F1FB", "#CFE6F7"), shadow="#1E2A44", shadow_op="0.12",
-    road="#DDD0BA",
+    road="#DDD0BA", ok="#1D8A6B",
 )
 DARK = Theme(
     suffix="-dark", panel="#151B26", edge="#2B3547", well="#101622", card="#1F2735",
     card_edge="#35415A", ink="#EEF2F8", soft="#A9B5C9", wire="#93A4BF", outline="#0A0E15",
     bar="#0A0E15", bar_text="#C9D3E3", sky=("#1C2437", "#161D2C", "#111826"), shadow="#000000",
-    shadow_op="0.35", road="#34405A",
+    shadow_op="0.35", road="#34405A", ok=GREEN,
 )
 
 ICONS = {
@@ -194,59 +194,109 @@ MOTION = (
 
 def hero(t: Theme):
     a = Art(t)
-    w, h = 1280, 440
+    w, h = 960, 470
     a.style = MOTION
     a.defs.append(f'<linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="{t.sky[0]}"/>'
-                  f'<stop offset=".55" stop-color="{t.sky[1]}"/><stop offset="1" stop-color="{t.sky[2]}"/></linearGradient>')
+                  f'<stop offset="1" stop-color="{t.sky[2]}"/></linearGradient>')
     a.add(f'<rect x="1.5" y="1.5" width="{w - 3}" height="{h - 3}" rx="36" fill="url(#sky)" stroke="{t.edge}" stroke-width="3"/>')
-    # floating bits: blocks, stars, a coin
-    a.add(f'<g class="tw1"><rect x="790" y="64" width="26" height="26" rx="5" fill="{YELLOW}"/>'
-          f'<rect x="816" y="64" width="26" height="26" rx="5" fill="#F2B33D"/></g>')
-    a.add(f'<g class="tw2"><path d="M1202 84 l9 20 22 3 -16 15 4 22 -19 -11 -19 11 4 -22 -16 -15 22 -3z" fill="{PINK}"/></g>')
-    a.add(f'<g class="tw3"><circle cx="1196" cy="360" r="16" fill="{YELLOW}" stroke="#E09B2D" stroke-width="5"/></g>')
-    a.add(f'<g class="tw2"><path d="M856 352 l6 13 14 2 -10 10 3 14 -13 -7 -13 7 3 -14 -10 -10 14 -2z" fill="{GREEN}"/></g>')
-    a.add(f'<g class="tw1"><rect x="1232" y="226" width="18" height="18" rx="4" fill="{ORANGE}"/></g>')
-    # title: every word here is large enough to read on a phone
-    a.rect(72, 52, 424, 48, 24, t.bar)
-    a.text(284, 85, "CLAUDE CODE × GODOT 4", 24, True, t.bar_text, "middle", extra=' letter-spacing="2"')
-    a.text(70, 196, "Godot Noob", 88, True)
-    a.text(70, 290, "Accelerator", 88, True, ORANGE)
-    a.text(72, 352, "Make a Godot game with Claude Code,", 40, False, t.soft)
-    a.text(72, 402, "without the mess.", 40, False, t.soft)
-    a.pip_full(940, 66, 1.0)
+    a.add(f'<g class="tw1"><circle cx="884" cy="78" r="12" fill="{YELLOW}"/></g>')
+    a.add(f'<g class="tw2"><circle cx="612" cy="396" r="9" fill="{GREEN}"/></g>')
+    a.add(f'<g class="tw3"><circle cx="900" cy="372" r="8" fill="{PINK}"/></g>')
+    a.text(64, 92, "A CLAUDE CODE PLUGIN FOR GODOT 4", 26, True, ORANGE, extra=' letter-spacing="2"')
+    a.text(60, 196, "Godot Noob", 92, True)
+    a.text(60, 292, "Accelerator", 92, True, ORANGE)
+    a.text(64, 362, "Claude Code builds your game.", 36, False, t.soft)
+    a.text(64, 410, "The kit keeps it careful.", 36, True)
+    a.pip_full(660, 70, 0.92)
     a.save("hero", w, h, "Godot Noob Accelerator",
-           "Pip, a friendly round robot holding a game controller, beside the title: Godot Noob "
-           "Accelerator. Make a Godot game with Claude Code, without the mess.", panel=False)
+           "A Claude Code plugin for Godot 4. Claude Code builds your game; the kit keeps it careful. "
+           "Pip, the kit's round robot, holds a game controller beside the title.", panel=False)
 
 
 def button(name, fill, small, big):
     """A call-to-action button. One file serves both themes: it carries its own colours."""
     a = Art(LIGHT)
-    w, h = 520, 104
-    a.rect(4, 10, w - 8, h - 14, 28, NAVY)
-    a.rect(4, 4, w - 8, h - 14, 28, fill, NAVY, 4)
-    a.text(34, 42, small, 21, True, ON[fill])
-    a.text(34, 76, big, 28, True, ON[fill])
-    a.circle(w - 56, 49, 25, NAVY)
-    a.add(f'<path d="M{w - 67} 49 h20 M{w - 55} 40 l9 9 l-9 9" fill="none" stroke="#FFFFFF" stroke-width="4" '
-          f'stroke-linecap="round" stroke-linejoin="round"/>')
+    w, h = 520, 100
+    a.rect(3, 3, w - 6, h - 6, 30, fill, NAVY, 3)
+    a.text(36, 42, small, 22, True, ON[fill])
+    a.text(36, 76, big, 29, True, ON[fill])
+    a.circle(w - 54, h / 2, 26, NAVY)
+    a.add(f'<path d="M{w - 66} {h / 2} h22 M{w - 53} {h / 2 - 10} l10 10 l-10 10" fill="none" stroke="#FFFFFF" '
+          f'stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>')
     a.save(name, w, h, big, f"{small} {big}", panel=False)
 
 
-def promises(t: Theme):
+# What holds each fix, and its colour: the reader can see which are enforced and which are asked.
+HOLD = {"hook": GREEN, "check": BLUE, "setting": PURPLE, "notes in git": YELLOW, "instruction": PINK}
+
+
+def fixes(t: Theme):
+    """Plain Claude Code on the left, the kit on the right, and what holds each fix."""
     a = Art(t)
-    w, h = 880, 280
-    cols = [(152, BLUE, "notebook", "It remembers", "where you stopped"),
-            (440, GREEN, "shield", "It checks first", "before you see it"),
-            (728, YELLOW, "sliders", "It asks first", "before it saves")]
-    for cx, col, ic, title, sub in cols:
-        a.circle(cx, 92, 58, col)
-        a.icon(ic, cx - 37, 55, NAVY, 1.16)
-        a.text(cx, 200, title, 38, True, anchor="middle")
-        a.text(cx, 242, sub, 28, False, t.soft, "middle")
-    a.save("promises", w, h, "Three habits the kit adds",
-           "Three icons with labels. It remembers where you stopped. It checks first, before you "
-           "see it. It asks first, before it saves.")
+    w = 840
+    rows = [
+        ("Forgets where you stopped, and what you decided", "Reads its notes first, on any computer", "notes in git"),
+        ("Says \"it works\" without running anything", "Can't finish until the checks have run", "hook"),
+        ("Trusts Godot, which exits OK while printing errors", "Reads Godot's log; any error fails the check", "check"),
+        ("Edits engine files and leaves code unformatted", "Engine files are blocked; every edit is linted", "hook"),
+        ("Commits whatever, whenever", "Commits only when you say yes", "setting"),
+        ("Quietly undoes values you tuned by hand", "Treats your edits as yours and asks first", "instruction"),
+    ]
+    size, lh = 26, 35
+    lx, lw, rx, rw = 32, 330, 432, 376
+    a.text(lx + 4, 62, "Plain Claude Code", 28, True, t.soft)
+    a.text(rx, 62, "With the kit", 28, True, ORANGE)
+    y = 92
+    for bad, good, hold in rows:
+        ll = wrap(bad, lw - 20, size)
+        rl = wrap(good, rw - 24, size, bold=True)
+        bh = max(len(ll), len(rl) + 1) * lh + 34
+        a.card(16, y, w - 32, bh, 22)
+        a.rect(rx - 26, y + 3, w - 16 - 3 - rx + 26, bh - 6, 20, t.well)
+        for i, ln in enumerate(ll):
+            a.text(lx + 4, y + 46 + i * lh, ln, size, False, t.soft)
+        for i, ln in enumerate(rl):
+            a.text(rx, y + 46 + i * lh, ln, size, True)
+        hy = y + 46 + len(rl) * lh
+        a.circle(rx + 9, hy - 9, 9, HOLD[hold])
+        a.text(rx + 28, hy, hold, 25, True, t.soft)
+        a.arrow(rx - 58, y + bh / 2, rx - 36, y + bh / 2, 4)
+        y += bh + 14
+    y += 22
+    for i, ln in enumerate(["hook, check, setting: enforced, so Claude can't skip them.",
+                            "instruction: Claude is told, and can still miss it."]):
+        a.text(lx + 4, y + i * 36, ln, 25, i == 0, t.soft)
+    y += 36
+    a.save("fixes", w, y + 18,
+           "Plain Claude Code, and with the kit",
+           "Six rows. Forgets where you stopped: the kit reads its notes first, on any computer (notes "
+           "in git). Says it works without running anything: it can't finish until the checks have run "
+           "(a hook). Trusts Godot, which exits OK while printing errors: the check reads Godot's log "
+           "and any error fails it (a check). Edits engine files and leaves code unformatted: engine "
+           "files are blocked and every edit is linted (a hook). Commits whatever, whenever: commits "
+           "only when you say yes (a setting). Undoes values you tuned by hand: treats your edits as "
+           "yours and asks first (an instruction). Hooks, checks and settings are enforced, so Claude "
+           "can't skip them; an instruction is told to Claude, which can still miss it.")
+
+
+def numbers(t: Theme):
+    """Three numbers for a reader deciding whether this is worth it."""
+    a = Art(t)
+    w, h = 840, 290
+    tiles = [(ORANGE, "~3k", "tokens it adds to each session"),
+             (BLUE, "170+", "tests on a real Godot, on every push"),
+             (GREEN, "MIT", "plain Markdown and bash in your repo; free")]
+    tw = (w - 32 - 2 * 20) / 3
+    for i, (col, big, small) in enumerate(tiles):
+        x = 16 + i * (tw + 20)
+        a.card(x, 16, tw, h - 32, 24)
+        a.rect(x + 24, 40, 56, 8, 4, col)
+        a.text(x + 24, 124, big, 66, True, col)
+        a.para(x + 24, 174, small, tw - 44, 25, fill=t.soft, lh=1.3)
+    a.save("numbers", w, h, "The kit in three numbers",
+           "About 3,000 tokens added to each session. More than 170 tests on "
+           "a real Godot on every push. MIT licence: plain Markdown and bash in your repo, free.",
+           panel=False)
 
 
 def session(t: Theme):
@@ -254,36 +304,31 @@ def session(t: Theme):
     a = Art(t)
     w = 760
     turns = [
-        ("resume", ["Got 2 changes from your laptop.",
-                    "Next up: the wall jump. One question:",
-                    "should it push you off the wall?",
-                    "1. Yes, a little (recommended)",
-                    "2. Straight up"], None),
-        ("APR", ["To try: open player.tscn, press F5 and jump at a wall twice."],
-         "Built it. Checks: 4 passed, 0 failed."),
-        ("feels floaty", ["That's a setting, not code.",
-                          "I changed wall_jump_push from 220 to 160.",
-                          "Try it again?"], None),
-        ("better. save work", ["Commit \"Add the wall jump\"?", "Nothing is saved until you say yes."], None),
+        ("resume", None, ["Got 2 changes from your laptop.",
+                          "Next: the wall jump. Should it push you off the wall?",
+                          "1. Yes, a little (recommended)", "2. Straight up"]),
+        ("APR", "✓ Built it. 4 checks passed.", ["Try it: open player.tscn, press F5, jump at a wall."]),
+        ("feels floaty", None, ["That's a setting, not code: wall_jump_push 220 → 160. Try again?"]),
+        ("save work", None, ["Commit \"Add the wall jump\"? Nothing is saved until you say yes."]),
     ]
-    size, lh, bw, bx = 26, 36, 590, 112
+    size, lh, bw, bx = 26, 36, 600, 104
     y = 96
-    for you, paras, lead in turns:
-        pw = len(you) * 28 * 0.6 + 56
-        a.rect(w - 36 - pw, y, pw, 60, 30, ORANGE)
-        a.text(w - 36 - pw / 2, y + 40, you, 28, True, "#FFFFFF", "middle", mono=True)
-        y += 60 + 18
+    for you, lead, paras in turns:
+        pw = len(you) * 27 * 0.6 + 52
+        a.rect(w - 32 - pw, y, pw, 56, 28, t.bar)
+        a.text(w - 32 - pw / 2, y + 37, you, 27, True, t.bar_text, "middle", mono=True)
+        y += 56 + 16
         lines: list[tuple[str, bool]] = [(lead, True)] if lead else []
         for p in paras:
-            lines += [(ln, False) for ln in wrap(p, bw - 52, size)]
-        bh = 40 + len(lines) * lh
-        a.pip_head(22, y - 2, 0.5)
-        a.card(bx, y, bw, bh, 24)
+            lines += [(ln, False) for ln in wrap(p, bw - 56, size)]
+        bh = 36 + len(lines) * lh
+        a.pip_head(22, y, 0.46)
+        a.card(bx, y, bw, bh, 22)
+        a.rect(bx + 3, y + 16, 6, bh - 32, 3, GREEN if lead else ORANGE)
         for i, (ln, bold) in enumerate(lines):
-            a.text(bx + 26, y + 48 + i * lh, ln, size, bold)
-        y += bh + 24
-    h = y + 16
-    # the window frame goes behind everything drawn so far
+            a.text(bx + 30, y + 46 + i * lh, ln, size, bold, t.ok if bold else None)
+        y += bh + 22
+    h = y + 10
     frame = Art(t)
     frame.rect(1.5, 1.5, w - 3, h - 3, 28, t.well, t.edge, 3)
     frame.add(f'<path d="M1.5 30 a28 28 0 0 1 28 -28 h{w - 59} a28 28 0 0 1 28 28 v40 h-{w - 3}z" fill="{t.bar}"/>')
@@ -295,7 +340,7 @@ def session(t: Theme):
     a.save("session", w, h, "What a session looks like",
            "An illustrated chat. You type resume; Claude says it got two changes from your laptop, "
            "names the next task and asks one question with a recommended answer. You type APR; it "
-           "builds it and reports 4 checks passed and what to try. You say it feels floaty; it "
+           "builds it, reports 4 checks passed and says what to try. You say it feels floaty; it "
            "changes one setting, not code. You say save work; it asks before committing.", panel=False)
 
 
@@ -323,39 +368,13 @@ def loop(t: Theme):
            "work. Then a fresh session starts the loop again.")
 
 
-def find_or_build(t: Theme):
-    a = Art(t)
-    w, h = 880, 452
-    a.rect(40, 50, 296, 68, 34, ORANGE)
-    a.text(188, 95, "\"I need some trees\"", 27, True, "#FFFFFF", "middle")
-    a.arrow(346, 84, 376, 84)
-    a.pip_head(382, 24, 0.72)
-    a.card(508, 30, 332, 108, 24, t.ink, 4)
-    a.text(674, 76, "Find a ready-made one,", 26, True, anchor="middle")
-    a.text(674, 112, "or build it here?", 26, True, anchor="middle")
-    a.text(440, 188, "It recommends neither. You pick:", 27, False, t.soft, "middle")
-    for x, col, ic, title, body in [
-        (40, BLUE, "magnify", "Find", "Up to five free options, each with its licence."),
-        (460, GREEN, "hammer", "Build", "Claude makes it in your project."),
-    ]:
-        a.card(x, 216, 380, 196, 24, col, 4)
-        a.circle(x + 58, 272, 34, col)
-        a.icon(ic, x + 34, 248, NAVY, 0.75)
-        a.text(x + 108, 284, title, 34, True)
-        a.para(x + 28, 346, body, 330, 27)
-    a.save("find-or-build", w, h, "Find or build: your call",
-           "You ask for some trees. Pip, the kit's robot, asks: find a ready-made one, or build it "
-           "here? It recommends neither. Find shows up to five free options, each with its licence. "
-           "Build makes it in your project.")
-
-
 def main():
     for t in (LIGHT, DARK):
         hero(t)
-        promises(t)
+        fixes(t)
+        numbers(t)
         session(t)
         loop(t)
-        find_or_build(t)
     button("btn-beginner", YELLOW, "New to all of this?", "Start the beginner's guide")
     button("btn-quickstart", BLUE, "Already use Claude Code?", "5-minute quick start")
 
