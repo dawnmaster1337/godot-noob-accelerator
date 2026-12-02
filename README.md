@@ -21,23 +21,18 @@ and checks rather than more instructions.**
 
 ## What changes
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/fixes-dark.svg">
-  <img src="assets/readme/fixes.svg" alt="Six rows. Forgets where you stopped: the kit reads its notes first, on any computer (notes in git). Says it works without running anything: it can't finish until the checks have run (a hook). Trusts Godot, which exits OK while printing errors: the check reads Godot's log and any error fails it (a check). Edits engine files and leaves code unformatted: engine files are blocked and every edit is linted (a hook). Commits whatever, whenever: commits only when you say yes (a setting). Undoes values you tuned by hand: treats your edits as yours and asks first (an instruction). Hooks, checks and settings are enforced; an instruction can still be missed." width="100%">
-</picture>
-
-## A session
-
-You type a few words. Claude asks one question at a time, each with a suggestion; type **APR**
-("as per recommendation") to take it.
-
 <p align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/session-dark.svg">
-  <img src="assets/readme/session.svg" alt="A chat. You type resume; Claude says it got two changes from your laptop and asks one question with a recommended answer. You type APR; it builds it, reports 4 checks passed and says what to try. You say it feels floaty; it changes one setting, not code. You say save work; it asks before committing." width="560">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/fixes-dark.svg">
+  <img src="assets/readme/fixes.svg" width="760" alt="Six rows. Forgets where you stopped: the kit reads its notes first, on any computer (notes in git). Says it works without running anything: it can't finish until the checks have run (a hook). Trusts Godot, which exits OK while printing errors: the check reads Godot's log and any error fails it (a check). Edits engine files and leaves code unformatted: engine files are blocked and every edit is linted (a hook). Commits whatever, whenever: commits only when you say yes (a setting). Undoes values you tuned by hand: treats your edits as yours and asks first (an instruction). Hooks, checks and settings are enforced; an instruction can still be missed.">
 </picture>
-<br><sub>A drawing of a typical session, not a recording.</sub>
 </p>
+
+## How you use it
+
+You type a few words; the kit's skills do the rest. Claude asks one question at a time, each with
+a suggestion: type **APR** ("as per recommendation") to take it.
+
 
 | You say | Claude… |
 |---|---|
@@ -60,10 +55,12 @@ while playing the main scene:
 ERROR: Node not found: "HealthBar" (relative to "/root/Main").
 ```
 
+<p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/numbers-dark.svg">
-  <img src="assets/readme/numbers.svg" alt="About 3,000 tokens added to each session. More than 170 tests on a real Godot on every push. MIT licence: plain Markdown and bash in your repo, free." width="100%">
+  <img src="assets/readme/numbers.svg" width="760" alt="About 3,000 tokens added to each session. More than 170 tests on a real Godot on every push. MIT licence: plain Markdown and bash in your repo, free.">
 </picture>
+</p>
 
 <details>
 <summary><b>For the sceptical: what is enforced, what is only asked, what it costs</b></summary>
@@ -100,7 +97,7 @@ ERROR: Node not found: "HealthBar" (relative to "/root/Main").
 
 ## Is it for you?
 
-| | |
+| If you… | The kit… |
 |---|---|
 | ✅ **Never written code** | Made for you: the [beginner's guide](docs/beginners-guide.md) goes from nothing installed to something moving, in about an hour |
 | ✅ **A game you'll work on for weeks** | That's where it pays off: notes, checks and decisions survive every session and machine |

@@ -41,7 +41,7 @@ in skills; rules that must hold in hooks and settings; every always-loaded line 
   retired, the project's own are kept and placed one batch at a time on the user's yes, the checks
   run before and after, and it ends in one commit with its revert command.
 - **A new README:** what changes and what holds each fix (hook, check, setting or only an
-  instruction), the session, the proof, and a section for sceptics on cost and limits.
+  instruction), the proof, three numbers, and a section for sceptics on cost and limits.
 - CI also runs the tests against Godot 4.8-rc1 (allowed to fail). The repo's own `.githooks/`
   copy is gone: contributors point `core.hooksPath` at the template.
 

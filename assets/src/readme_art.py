@@ -299,51 +299,6 @@ def numbers(t: Theme):
            panel=False)
 
 
-def session(t: Theme):
-    """An illustrated session, drawn like a chat on a phone so it reads at any width."""
-    a = Art(t)
-    w = 760
-    turns = [
-        ("resume", None, ["Got 2 changes from your laptop.",
-                          "Next: the wall jump. Should it push you off the wall?",
-                          "1. Yes, a little (recommended)", "2. Straight up"]),
-        ("APR", "✓ Built it. 4 checks passed.", ["Try it: open player.tscn, press F5, jump at a wall."]),
-        ("feels floaty", None, ["That's a setting, not code: wall_jump_push 220 → 160. Try again?"]),
-        ("save work", None, ["Commit \"Add the wall jump\"? Nothing is saved until you say yes."]),
-    ]
-    size, lh, bw, bx = 26, 36, 600, 104
-    y = 96
-    for you, lead, paras in turns:
-        pw = len(you) * 27 * 0.6 + 52
-        a.rect(w - 32 - pw, y, pw, 56, 28, t.bar)
-        a.text(w - 32 - pw / 2, y + 37, you, 27, True, t.bar_text, "middle", mono=True)
-        y += 56 + 16
-        lines: list[tuple[str, bool]] = [(lead, True)] if lead else []
-        for p in paras:
-            lines += [(ln, False) for ln in wrap(p, bw - 56, size)]
-        bh = 36 + len(lines) * lh
-        a.pip_head(22, y, 0.46)
-        a.card(bx, y, bw, bh, 22)
-        a.rect(bx + 3, y + 16, 6, bh - 32, 3, GREEN if lead else ORANGE)
-        for i, (ln, bold) in enumerate(lines):
-            a.text(bx + 30, y + 46 + i * lh, ln, size, bold, t.ok if bold else None)
-        y += bh + 22
-    h = y + 10
-    frame = Art(t)
-    frame.rect(1.5, 1.5, w - 3, h - 3, 28, t.well, t.edge, 3)
-    frame.add(f'<path d="M1.5 30 a28 28 0 0 1 28 -28 h{w - 59} a28 28 0 0 1 28 28 v40 h-{w - 3}z" fill="{t.bar}"/>')
-    frame.circle(40, 36, 9, PINK)
-    frame.circle(68, 36, 9, YELLOW)
-    frame.circle(96, 36, 9, GREEN)
-    frame.text(w / 2, 45, "claude  ·  your-game", 22, True, t.bar_text, "middle", mono=True)
-    a.body = frame.body + a.body
-    a.save("session", w, h, "What a session looks like",
-           "An illustrated chat. You type resume; Claude says it got two changes from your laptop, "
-           "names the next task and asks one question with a recommended answer. You type APR; it "
-           "builds it, reports 4 checks passed and says what to try. You say it feels floaty; it "
-           "changes one setting, not code. You say save work; it asks before committing.", panel=False)
-
-
 def loop(t: Theme):
     a = Art(t)
     w, h = 880, 456
@@ -373,7 +328,6 @@ def main():
         hero(t)
         fixes(t)
         numbers(t)
-        session(t)
         loop(t)
     button("btn-beginner", YELLOW, "New to all of this?", "Start the beginner's guide")
     button("btn-quickstart", BLUE, "Already use Claude Code?", "5-minute quick start")
