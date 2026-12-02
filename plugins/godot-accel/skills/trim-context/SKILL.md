@@ -23,7 +23,9 @@ Project steps (from `.claude/godot-accel/trim-context.md`, shown above if any) r
    | A rule for code, scenes or docs | the matching `.claude/rules/*.md` |
    | A lesson that already happened twice | a check, a hook or a tool step, not more prose |
 
-   Update an existing entry rather than adding a near-duplicate.
+   Update an existing entry rather than adding a near-duplicate. A new bullet in a file that
+   loads every session (CLAUDE.md, `working-with-user.md`) retires or merges an old one; prefer
+   a path-scoped rule, a kit skill's project steps (`.claude/godot-accel/<skill>.md`) or a check.
 2. **Budgets.** Every file `budget` lists is trimmed now (how: `.claude/budgets.md`, "Trim
    by"): move detail into the doc it points to, delete what git already remembers, merge
    near-duplicates. Every line over 400 characters is split or cut. Re-run until it passes.

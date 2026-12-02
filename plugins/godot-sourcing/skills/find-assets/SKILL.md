@@ -6,19 +6,23 @@ argument-hint: "[what's needed, in the user's words]"
 
 Need: $ARGUMENTS
 
+!`cat .claude/sourcing.md 2>/dev/null || cat .claude/rules/sourcing.md 2>/dev/null || echo "NO SOURCING POLICY YET"; true`
+
 Why this exists: left alone, Claude builds everything here without asking, while free,
 licence-checked versions often exist. Neither is the better default: the user chooses.
 
-1. **Find or build? Ask first,** before any search or code. Read `.claude/rules/sourcing.md`:
+1. **Find or build? Ask first,** before any search or code. Read the policy (shown above):
    this kind marked `make` → build it here, say so, stop; marked `source` → find. Otherwise ask
    one question, with **no recommendation** (the user's call): "Find a ready-made one (a short
    list of free, licence-checked options), or build it here?" Build → stop and build it.
    Offer once to remember it for this kind (`source` or `make`). A policy from before 0.1.1 (its
    legend says "search free sources first"): its `source` rows become `ask`; tell the user.
-2. **Policy, a gate before the first search:** no `.claude/rules/sourcing.md` yet → make it from
+2. **Policy, a gate before the first search:** no `.claude/sourcing.md` yet → make it from
    `${CLAUDE_SKILL_DIR}/templates/sourcing.md`, kinds `ask`, asking the licence line (rec: "the
    default in licences.md"). Never defer it. Need starts `policy:` → write it from the answers
-   given (licence: the default) and stop.
+   given (licence: the default) and stop. A policy still in
+   `.claude/rules/sourcing.md` (before 0.2.0) loads every session: `git mv` it to
+   `.claude/sourcing.md` and say so.
 3. **What's here first:** `assets/`, `addons/`, the third-party register and `docs/research/`;
    something held that fits beats a download. Read `docs/decisions/` on this thing: a
    pick that reopens a decision says so. Note the Godot version (`project.godot`).

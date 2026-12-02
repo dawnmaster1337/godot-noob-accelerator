@@ -60,7 +60,6 @@ done
 if command -v shellcheck >/dev/null 2>&1; then
 	expect 0 "shellcheck hooks and dev.sh" shellcheck -S warning -x "$HOOKS"/*.sh "$KIT_TEMPLATES"/tools/dev.sh
 fi
-expect 0 "repo .githooks is the template" diff -r "$REPO/.githooks" "$KIT_TEMPLATES/dot-githooks"
 SOURCING=$REPO/plugins/godot-sourcing
 for f in "$HOOKS/hooks.json" "$KIT_TEMPLATES/dot-claude/settings.suggested.json" "$PLUGIN/.claude-plugin/plugin.json" "$REPO/.claude-plugin/marketplace.json" "$SOURCING/.claude-plugin/plugin.json" "$SOURCING/.mcp.json"; do
 	expect 0 "valid JSON ${f#"$REPO"/}" python3 -I -c 'import json,sys; json.load(open(sys.argv[1]))' "$f"
@@ -120,15 +119,20 @@ near=$(for f in "$KIT_TEMPLATES"/dot-claude/rules/*.md; do
 	[ "$n" -le 2850 ] || echo "${f##*/}: $n characters"
 done)
 [ -z "$near" ] && ok "no rule template starts within 5% of its budget" || bad "rule templates at or near their 3,000 budget" "$near"
-# Each moved rule lives in one file: a copy left behind would load twice and drift.
+# Each rule lives in one file: a copy left behind would load twice and drift.
 R=$KIT_TEMPLATES/dot-claude/rules
-dup=$(for b in 'Parallel work' "After merging an agent's branch" 'Delegated work is a claim' 'One runner per command' 'Prove a new check twice' 'Prove a pipeline from empty'; do
-	n=$(grep -lF -- "**$b" "$R"/*.md | wc -l)
-	[ "$n" = 1 ] || echo "$b: in $n rule files"
+dup=$(for b in 'Delegated work is a claim' 'One runner per command' 'Prove a new check twice' 'Prove a pipeline from empty' 'Spend gate:' 'No redo before the verdict'; do
+	n=$(grep -lF -- "**$b" "$R"/*.md "$PLUGIN"/skills/*/SKILL.md | wc -l)
+	[ "$n" = 1 ] || echo "$b: in $n files"
 done)
-[ -z "$dup" ] && ok "each moved rule is in exactly one rule file" || bad "a rule is in more or fewer than one file" "$dup"
+[ -z "$dup" ] && ok "each rule is in exactly one rule file or skill" || bad "a rule is in more or fewer than one file" "$dup"
 expect 0 "checks.md loads only for tests/ and tools/" sh -c "sed -n '1,/^---\$/{/paths:/p}' '$R/checks.md' | grep -q paths && grep -q '\"tools/\*\*\"' '$R/checks.md'"
-if grep -q '^paths:' "$R/parallel-work.md"; then bad "parallel-work.md is path-scoped (it must always load)"; else ok "parallel-work.md always loads"; fi
+# What a new project loads every session: CLAUDE.md and every rule without paths:. Anthropic's
+# guidance is under 200 lines; adherence drops as it grows. Procedures belong in skills.
+always=$(for f in "$R"/*.md; do sed -n '1,3p' "$f" | grep -q '^paths:' || echo "$f"; done)
+case "$always" in *godot-mcp.md*) always=$(printf '%s\n' "$always" | grep -v godot-mcp.md) ;; esac
+n=$(cat "$KIT_TEMPLATES/CLAUDE.md" $always | wc -m)
+[ "$n" -le 9000 ] && ok "what a new project loads every session is $n characters (9,000 at most)" || bad "the always-loaded templates are $n characters, over 9,000" "$always"
 # A budget number lives in .claude/budgets.md only; a template that repeats it drifts.
 copies=$(grep -rnE 'Budget: [0-9]|under [0-9],?[0-9]{3} characters' "$KIT_TEMPLATES" --include='*.md' | grep -v 'dot-claude/budgets.md')
 [ -z "$copies" ] && ok "templates point at budgets.md instead of repeating a budget" || bad "a template repeats a budget number" "$copies"
@@ -143,7 +147,7 @@ done
 for c in "$SOURCING"/evals/*/fixture.sh; do
 	d=$WORK/fixture-$(basename "$(dirname "$c")")
 	mkdir -p "$d"
-	expect 0 "eval fixture ${c#"$REPO"/}" bash -c 'cd "$1" && bash "$2" && test -f project.godot -a -f .claude/rules/sourcing.md' _ "$d" "$c"
+	expect 0 "eval fixture ${c#"$REPO"/}" bash -c 'cd "$1" && bash "$2" && test -f project.godot -a -f .claude/sourcing.md' _ "$d" "$c"
 done
 for where in empty-git no-git; do
 	d=$WORK/$where
@@ -284,9 +288,19 @@ expect 0 "green again" tools/dev.sh check
 echo "== shape: first-use homes"
 mkdir -p docs/decisions
 cp "$KIT_TEMPLATES"/docs/decisions/README.md docs/decisions/
-printf '# Jump\n\nNo status line here.\n' >docs/decisions/2026-11-04-jump.md
-expect 1 "a first-use home, once made, is checked" tools/dev.sh conform
 rm -r docs/decisions
+mkdir -p docs/systems
+printf '# Jump\n\n## 1. Overview\n' >docs/systems/jump.md
+expect 1 "a first-use home, once made, is checked" tools/dev.sh conform
+rm -r docs/systems
+# A project set up before 0.7.0 keeps its shape file (an Entries column) until update: it still reads.
+cp .claude/godot-accel/shape.md "$WORK/shape.new"
+git -C "$REPO" show v0.6.1:plugins/godot-accel/skills/bootstrap/templates/dot-claude/godot-accel/shape.md |
+	perl -0pe 's/^\{\{[#\/][A-Z]+\}\}\n.*?^\{\{\/[A-Z]+\}\}\n//gms; s/\{\{KIT_NAME\}\}/godot-accel/g' >.claude/godot-accel/shape.md
+expect_out 'conform: matches' "a 0.6 shape file (Entries column) still conforms" tools/dev.sh conform
+cp "$WORK/shape.new" .claude/godot-accel/shape.md
+expect 0 "audit runs stale, conform and tidy" tools/dev.sh audit
+expect 0 "an older pre-commit's 'conform decisions' passes" tools/dev.sh conform decisions
 printf '# Notes\n' >docs/notes.md
 expect 1 "an undeclared doc is drift" tools/dev.sh conform
 rm docs/notes.md

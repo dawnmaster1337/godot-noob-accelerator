@@ -1,7 +1,7 @@
 # Licences: what can go in a game you might sell
 
 The default policy below assumes the game may be sold and its code kept closed.
-`.claude/rules/sourcing.md` can narrow it; it never widens it past "ask". Not legal advice: when
+`.claude/sourcing.md` can narrow it; it never widens it past "ask". Not legal advice: when
 a licence is unclear, say so and let the user decide.
 
 | Licence | Default | Why |

@@ -8,7 +8,7 @@ paths:
 # Checks and tool scripts
 
 How a check is written and trusted, and what the project's scripts may assume. Running the
-checks before showing anything: `showing-work.md`.
+checks before showing anything: the `show-work` skill.
 
 - **Prove a new check twice:** revert the fix, watch the check fail, restore it; quote both lines.
   A break must cross the threshold it tests: work out the margin, then exceed it. Then prove its

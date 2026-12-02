@@ -7,7 +7,7 @@ them.
 ## Read, in order
 
 1. `CLAUDE.md`: rules, layout, workflow and hard rules. They apply to every agent.
-2. `.claude/rules/*.md`: code, scenes, tuning values, docs, git, working with the user.
+2. `.claude/rules/*.md`: working with the user, code, scenes, tuning values, docs.
 3. `.claude/memory/MEMORY.md` and every file it links. Claude Code loads only the index; any
    other agent reads them all first.
 4. `docs/STATUS.md`: where work stopped, what is next, the only open-questions list.
@@ -24,6 +24,7 @@ them.
    secrets.
 4. At session end: rewrite `docs/STATUS.md`.
 
-Without Claude Code: the kit's skills (`resume`, `plan-feature`, `save-work`, `ship-check`,
-`trim-context`) are Markdown files in the {{KIT_NAME}} plugin; follow their steps by hand.
+Without Claude Code: the kit's skills (`resume`, `plan-feature`, `save-work`, `show-work`,
+`parallel-work`, `trim-context`) are Markdown files in the {{KIT_NAME}} plugin; follow their
+steps by hand.
 Project skills: `.claude/skills/<name>/SKILL.md`.

@@ -64,7 +64,7 @@ fast. A decision that lives only in chat is forgotten by the next session.
 | What good looks like, what the project holds | `docs/research/` |
 
 The full list, with each home's headings and entry format, is the project's
-`.claude/godot-accel/shape.md`; `tools/dev.sh conform` checks the project against it. A project
+`.claude/godot-accel/shape.md`; `tools/dev.sh audit` checks the project against it. A project
 that needs a home the kit lacks adds a row there, so it is declared rather than drift.
 
 Everything else points at the home. When a decision changes, Claude greps `docs/` and fixes every
@@ -96,7 +96,7 @@ rule saved to the machine-local memory never reached the second computer.
 
 ## 5. Checking before you see anything
 
-<img src="../assets/docs/checks.svg" alt="Five levels of checks, each running less often and looking harder: every edit is formatted and linted; before Claude stops, the stop check asks for the checks; each small step runs its checks and a ten-second headless run; each task runs ship-check with a play-test; each milestone gets a fresh reviewer. Then you play it." width="100%">
+<img src="../assets/docs/checks.svg" alt="Five levels of checks, each running less often and looking harder: every edit is formatted and linted; before Claude stops, the stop check asks for the checks; each small step runs its checks and a ten-second headless run; each task runs save-work's gate with a play-test; each milestone gets a fresh reviewer. Then you play it." width="100%">
 
 - After every `.gd` change: `gdformat` + `gdlint` for an editing tool's change, and a failure
   goes straight back to Claude. After a shell command, `gdlint` only, reported without blocking:
@@ -112,7 +112,7 @@ rule saved to the machine-local memory never reached the second computer.
 - After each small step: only the checks covering what changed (`tools/dev.sh check <name>`), and
   `tools/dev.sh run`: the game headless for about ten seconds, failing on any error it prints.
   Godot's cache is refreshed only when files changed.
-- Per task (`ship-check`): lint, every headless check (`tools/dev.sh check`), a play-test, fixes,
+- Per task (`save-work`'s gate): lint, every headless check (`tools/dev.sh check`), a play-test, fixes,
   "To try:" for you, a proposed commit. The smoke check loads every script, scene, resource and
   shader outside `addons/` (also the ones nothing uses yet), then plays the main scene for about
   a second. Any error Godot prints fails a check, even when Godot exits as if all is well, and
@@ -125,11 +125,10 @@ rule saved to the machine-local memory never reached the second computer.
   staged `.gd` files and scans for secrets at commit time, catching edits made from a shell that
   the editor hooks miss. A file you staged only in part is checked, never reformatted.
   Optional identity checks run only on a machine set up for them (`.githooks/README.md`).
-- `.claude/rules/showing-work.md`: quote the check output, review every case yourself first, and
-  sort every finding: a measurable defect is fixed before you see the work, a matter of taste is
-  yours to call.
-- `.claude/rules/handing-over.md`: show work neutrally, **never rate it for you, good or bad**,
-  and propose no redo before you have judged the result in front of you.
+- The `show-work` skill (before Claude shows you a look, a render, a sound or a number): quote the
+  check output, review every case first, sort every finding (a measurable defect is fixed before
+  you see the work, a matter of taste is yours to call), show it neutrally, **never rate it for
+  you, good or bad**, and propose no redo before you have judged the result in front of you.
 - `.claude/rules/checks.md`: a new check is broken once on purpose to prove it can fail, and
   every check runs with a throwaway `user://` (on Linux), so it never touches your real saves.
 
@@ -186,11 +185,12 @@ paragraph of several hundred words, while its CLAUDE.md said "keep it to a few l
 
 ## 9. Keeping the project tidy
 
-`project-audit` is a health check for the whole project. `tools/dev.sh tidy` finds the mechanical
+`project-audit` (type `/godot-accel:project-audit`) is a health check for the whole project.
+`tools/dev.sh audit` finds the mechanical
 drift: files not in git, code outside the folders CLAUDE.md names, scripts and scenes nothing
 uses, scripts over 300 lines (tool scripts over 1,000), `.uid` files whose script is gone, scenes
-a hand edit broke, finished plans not archived; `tools/dev.sh conform` finds docs out of their
-homes or form. The skill reads both, then judges what a script can't: duplicated logic, system
+a hand edit broke, finished plans not archived, dead paths in the docs, and docs out of their
+homes. The skill reads it, then judges what a script can't: duplicated logic, system
 pages that disagree with the code, rules that clash, token cost. It writes a ranked report in
 plain words and asks about each fix. Run it at the end of a milestone, or whenever the project
 feels messy or sessions feel slow.
@@ -209,7 +209,7 @@ nobody can find their way around.
 - A session that works in a git worktree (the desktop app can start one per session) gets the
   kit's hooks for that worktree: its files are guarded, its checks are asked for, and its own
   notes are on the start card. The main checkout is left alone.
-- `.claude/rules/parallel-work.md`: each helper agent's brief names the files it owns and the
+- The `parallel-work` skill (before Claude starts helper agents or long jobs): each helper agent's brief names the files it owns and the
   ones it must not touch, and its own log names; work an agent reports done is checked before you
   hear it's done; heavy builds take turns; long work sends news at each milestone; and either you
   or Claude runs a command, never both.

@@ -109,10 +109,6 @@ if [ -x tools/dev.sh ]; then
     esac
   done
 fi
-# A staged decision record or index: the index must still agree with the records.
-if [ -x tools/dev.sh ] && echo "$files" | grep -q '^docs/decisions/'; then
-  tools/dev.sh conform decisions || { echo "pre-commit: fix the decisions index above"; exit 1; }
-fi
 # If a project later adds its own hook, keep it as .githooks/pre-commit.project
 # and it runs here, after the identity and project checks above.
 proj="$(dirname "$0")/pre-commit.project"

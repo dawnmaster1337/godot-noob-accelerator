@@ -20,7 +20,7 @@ cp -R "$T/dot-claude/rules" "$T/dot-claude/memory" .claude/
 cp "$T/dot-claude/budgets.md" "$T/dot-claude/protected-paths.txt" .claude/
 cp "$T/dot-claude/settings.suggested.json" .claude/settings.json
 cp "$T/dot-claude/godot-accel/shape.md" .claude/godot-accel/
-rm -f .claude/rules/csharp.md .claude/rules/godot-mcp.md .claude/rules/paid-tools.md
+rm -f .claude/rules/csharp.md .claude/rules/godot-mcp.md
 cp "$T/docs/STATUS.md" "$T/docs/known-bugs.md" "$T/docs/.gdignore" docs/
 cp "$T/docs/plans/roadmap.md" docs/plans/
 cp "$T/docs/guides/"*.md docs/guides/

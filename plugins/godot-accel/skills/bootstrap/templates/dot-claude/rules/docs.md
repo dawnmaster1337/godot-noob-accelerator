@@ -25,7 +25,8 @@ paths:
   Quoting the user, use the repo-relative path and say so in the record.
 - **Only real paths get backticks** (`scenes/<name>.tscn`), so `tools/dev.sh stale` finds dead
   ones. A file the user will create, or one outside this repo, goes without them.
-- **After changing docs:** `tools/dev.sh conform`, `stale` and `budget`.
+- **After changing docs:** `tools/dev.sh audit` and `budget`.
 - **Words:** the code says what the game says: one term per thing, the same in chat, docs, code
   and on screen. A renamed term is renamed everywhere.
-- Plain words; short lines; tables for anything with more than two fields.
+- Plain words, in full sentences whatever the chat style; short lines; tables for anything
+  with more than two fields.

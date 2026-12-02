@@ -30,14 +30,13 @@ tools/dev.sh <verb> [args]
   run [scene]         play the main scene (or res://<scene>) headless for about ten seconds and
                       print its errors (exit 1 = an error); Claude's run after each step
   lint [all|file...]  gdlint + gdformat --check on changed .gd files (all: the whole project)
-  stale [file...]     backticked paths in the live docs (the shape's live rows) that no longer
-                      exist (exit 1 = some)
-  conform [decisions] does the project match .claude/godot-accel/shape.md: every home there,
-                      its headings, its entry format, no undeclared docs (exit 1 = a problem);
-                      decisions: only the decision records against their index
   budget              files over their .claude/budgets.md budget, lines over 400 characters
-  tidy                what has drifted: unsaved files, docs and code out of place, unused
-                      scripts and scenes, long scripts, finished plans (project-audit reads it)
+  audit               stale + conform + tidy (exit 1 = a dead path or a doc off the shape)
+  stale [file...]     backticked paths in the live docs (the shape's live rows) that are gone
+  conform             does the project match .claude/godot-accel/shape.md: every home there,
+                      its headings, no undeclared docs (exit 1 = a problem)
+  tidy                what has drifted: unsaved files, code out of place, unused scripts and
+                      scenes, long scripts, finished plans (only reports)
 EOF
 }
 
@@ -298,24 +297,25 @@ lint() {
 
 SHAPE=.claude/godot-accel/shape.md
 
-# shape_rows: "<path>|<kind>|<headings>|<entries>|<made>" for each row of the shape file. Made is
-# "setup" (bootstrap writes it) or "first use" (made when first needed); a row without that
-# column (an older shape) counts as setup.
+# shape_rows: "<path>|<kind>|<headings>|<made>" for each row of the shape file, its columns found
+# by their header (Home | Path | Kind | Must have | Made; an older shape's Entries column is
+# ignored). Made is "setup" (bootstrap writes it) or "first use"; a row without it counts as setup.
 shape_rows() {
-	awk -F'|' 'NF > 5 && $3 ~ /`/ {
-		p = $3; sub(/^[^`]*`/, "", p); sub(/`.*/, "", p)
-		k = $4; gsub(/[ `]/, "", k)
-		h = $5; gsub(/^ +| +$/, "", h)
-		e = $6; gsub(/[ `]/, "", e)
-		m = (NF > 7) ? $7 : ""; gsub(/^ +| +$/, "", m); if (m == "") m = "setup"
-		print p "|" k "|" h "|" e "|" m
-	}' "$SHAPE"
+	awk -F'|' '
+		/^\| *Home *\|/ { split("", col); for (i = 2; i < NF; i++) { c = $i; gsub(/^ +| +$/, "", c); col[c] = i }; next }
+		NF > 5 && col["Path"] && $col["Path"] ~ /`/ {
+			p = $col["Path"]; sub(/^[^`]*`/, "", p); sub(/`.*/, "", p)
+			k = $col["Kind"]; gsub(/[ `]/, "", k)
+			h = col["Must have"] ? $col["Must have"] : ""; gsub(/^ +| +$/, "", h)
+			m = col["Made"] ? $col["Made"] : ""; gsub(/^ +| +$/, "", m); if (m == "") m = "setup"
+			print p "|" k "|" h "|" m
+		}' "$SHAPE"
 }
 
 # live_docs: every file of a live row (the markdown pages, for a folder row).
 live_docs() {
-	local path kind heads entries made
-	while IFS='|' read -r path kind heads entries made; do
+	local path kind heads made
+	while IFS='|' read -r path kind heads made; do
 		[ "$kind" = live ] || continue
 		case "$path" in
 		*/) [ -d "$path" ] && find "$path" -type f -name '*.md' | sort ;;
@@ -338,9 +338,9 @@ stale() {
 	# Files on disk count, git-ignored ones too (a data folder named in a doc); Godot's cache doesn't.
 	known=$(git ls-files --cached --others 2>/dev/null | grep -v '\.godot/')
 	# A first-use home not made yet may be named before it exists.
-	local later="" path kind heads entries made
+	local later="" path kind heads made
 	if [ -f "$SHAPE" ]; then
-		while IFS='|' read -r path kind heads entries made; do
+		while IFS='|' read -r path kind heads made; do
 			[ "$made" = "first use" ] && [ ! -e "$path" ] && later="$later$path
 "
 		done < <(shape_rows)
@@ -375,109 +375,21 @@ shape_headings() {
 	done
 }
 
-# shape_tasks <roadmap>: `- [ ] 1.2 (M) What. Done when: …` (a letter may follow the number:
-# `1.2b`); a ticked task also says `Done YYYY-MM-DD.` A finished task moved from an old log is
-# `(old)` and needs no Done when. Every fault of a task is reported at once.
-shape_tasks() {
-	awk -v f="$1" 'function flush(   miss, old) {
-			if (t == "" || t ~ /^- \[.\] [0-9.]+[a-z]? *(…|\.\.\.) *$/) { t = ""; return }
-			if (t !~ /^- \[[ xX]\] [0-9]+\.[0-9]+[a-z]? /) miss = miss "; a number (1.2)"
-			if (t !~ /^- \[[ xX]\] [0-9]+\.[0-9]+[a-z]? \(([SML]|old)\) /) miss = miss "; a size (S/M/L, or old)"
-			old = t ~ /^- \[[ xX]\] [0-9]+\.[0-9]+[a-z]? \(old\) /
-			if (!old && t !~ /Done +when/) miss = miss "; a Done when"
-			if (old && t ~ /^- \[ \]/) miss = miss "; a tick (old is only for finished tasks)"
-			if (t ~ /^- \[[xX]\]/ && t !~ /Done [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/) miss = miss "; its Done date (Done YYYY-MM-DD.)"
-			if (miss != "") print f ":" ln ": task without " substr(miss, 3) ": " substr(t, 1, 60)
-			t = ""
-		}
-		/^- \[[ xX]\] / { flush(); t = $0; ln = FNR; next }
-		t != "" && /^  +[^ ]/ { line = $0; sub(/^ +/, "", line); t = t " " line; next }
-		{ flush() }
-		END { flush() }' "$1"
-}
-
-# shape_bugs <known-bugs>: each Open bug has its six fields; each Fixed line is
-# `YYYY-MM-DD <title>: <cause> → <fix>`.
-shape_bugs() {
-	awk -v f="$1" 'function flush() {
-			if (b == "") return
-			split("Status Area Reported Repro Expected Actual", need, " ")
-			for (k = 1; k <= 6; k++) if (index(body, "- " need[k] ":") == 0) miss = miss " " need[k]
-			if (miss != "") print f ":" ln ": open bug \"" b "\" lacks:" miss
-			b = ""; body = ""; miss = ""
-		}
-		/^```/ { fence = !fence; next }
-		fence { next }
-		/^## / { flush(); sec = substr($0, 4); next }
-		sec ~ /^Open/ && /^### / { flush(); b = substr($0, 5); ln = FNR; next }
-		sec ~ /^Open/ && b != "" { body = body "\n" $0; next }
-		sec ~ /^Fixed/ && /^(- |[0-9])/ && !/^(- )?[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] [^:]+: .+(→|->)/ {
-			print f ":" FNR ": fixed line is not `YYYY-MM-DD <title>: <cause> → <fix>`" }
-		END { flush() }' "$1"
-}
-
-# shape_decisions <dir>: every record has an index row in <dir>/README.md naming its file, and
-# the row's date and status match the record's file name and **Status:** line.
-shape_decisions() {
-	local dir=${1%/} f base status row rdate rstatus
-	[ -f "$dir/README.md" ] || { echo "$dir/README.md: missing (the decisions index)"; return; }
-	for f in "$dir"/*.md; do
-		base=${f##*/}
-		case "$base" in README.md | _template.md) continue ;; esac
-		[ -f "$f" ] || continue
-		echo "$base" | grep -qE '^[0-9]{4}-[0-9]{2}-[0-9]{2}-.+\.md$' ||
-			echo "$f: name is not YYYY-MM-DD-<topic>.md"
-		# `**Status: decided**` or `**Status:** Accepted`; "accepted" is read as decided.
-		status=$(sed -n -e 's/.*\*\*Status:\*\* *\([A-Za-z][A-Za-z]*\).*/\1/p;t' \
-			-e 's/.*\*\*Status: *\([A-Za-z][A-Za-z]*\).*/\1/p' "$f" | head -1 | tr 'A-Z' 'a-z')
-		[ "$status" = accepted ] && status=decided
-		case "$status" in
-		proposed | decided | binding | superseded) ;;
-		'') echo "$f: no **Status: <word>** line" ;;
-		*) echo "$f: status '$status' is not proposed, decided, binding or superseded" ;;
-		esac
-		row=$(awk -F'|' -v b="$base" 'index($3, b) { print; exit }' "$dir/README.md")
-		if [ -z "$row" ]; then
-			echo "$f: no row in $dir/README.md (its Topic cell links the file)"
-			continue
-		fi
-		rdate=$(echo "$row" | awk -F'|' '{ gsub(/[ *]/, "", $2); print $2 }')
-		rstatus=$(echo "$row" | awk -F'|' '{ gsub(/[*`]/, "", $4); split($4, w, " "); print tolower(w[1]) }')
-		[ "$rstatus" = accepted ] && rstatus=decided
-		[ "$rdate" = "${base:0:10}" ] || echo "$dir/README.md: row for $base has date '$rdate'"
-		[ -z "$status" ] || [ "$rstatus" = "$status" ] ||
-			echo "$dir/README.md: row for $base says '$rstatus', the record says '$status'"
-	done
-	awk -F'|' '$2 ~ /[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]/ { print $3 }' "$dir/README.md" |
-		while IFS= read -r cell; do
-			base=$(echo "$cell" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}-[A-Za-z0-9_.-]+\.md' | head -1)
-			if [ -z "$base" ]; then
-				echo "$dir/README.md: a row names no record file:$cell"
-			elif [ ! -f "$dir/$base" ]; then
-				echo "$dir/README.md: a row names $base, which does not exist"
-			fi
-		done
-}
-
-# conform [decisions]: does the project match the shape file? Exit 1 on any problem.
+# conform: does the project match the shape file? Exit 1 on any problem. The form of what is
+# inside a page (tasks, bugs, decision records) is its template's job, not a check's.
 conform() {
-	local n=0 homes=0 later=0 path kind heads entries made paths="" f p ok
+	local n=0 homes=0 later=0 path kind heads made paths="" f p ok
 	report() {
 		[ -n "$1" ] || return 0
 		printf '%s\n' "$1" | sed 's/^/conform: /'
 		n=$((n + $(printf '%s\n' "$1" | wc -l)))
 	}
-	if [ "${1:-}" = decisions ]; then
-		[ -d docs/decisions ] && report "$(shape_decisions docs/decisions/)"
-		[ "$n" = 0 ]
-		return
-	fi
 	if [ ! -f "$SHAPE" ]; then
 		echo "conform: no $SHAPE: this project is not on the kit's shape (/godot-accel:realign)"
 		return 1
 	fi
 	[ -f .claude/godot-accel/kit-version ] || report "no .claude/godot-accel/kit-version (bootstrap, realign and update write it)"
-	while IFS='|' read -r path kind heads entries made; do
+	while IFS='|' read -r path kind heads made; do
 		homes=$((homes + 1))
 		paths="$paths$path
 "
@@ -493,13 +405,6 @@ conform() {
 			continue
 		fi
 		[ -n "$heads" ] && report "$(shape_headings "$path" "$heads")"
-		case "$entries" in
-		'') ;;
-		task) report "$(shape_tasks "$path")" ;;
-		bug) report "$(shape_bugs "$path")" ;;
-		decision) report "$(shape_decisions "$path")" ;;
-		*) report "$SHAPE: $path has entries '$entries' (task, bug or decision)" ;;
-		esac
 	done < <(shape_rows)
 	# A kit placeholder ({{NAME}}) left unfilled in a live doc.
 	report "$(live_docs | while IFS= read -r f; do grep -nHE '\{\{[#/]?[A-Z_]+\}\}' "$f"; done |
@@ -656,6 +561,18 @@ budget() {
 	return 1
 }
 
+# audit: the three housekeeping checks in one run; project-audit and save-work read it.
+audit() {
+	local fail=0
+	echo "== stale (paths in the live docs that are gone)"
+	stale || fail=1
+	echo "== conform"
+	conform || fail=1
+	echo "== tidy"
+	tidy
+	return $fail
+}
+
 verb=${1:-help}
 [ $# -gt 0 ] && shift
 case "$verb" in
@@ -664,7 +581,9 @@ case "$verb" in
 	run) run "$@" ;;
 	lint) lint "$@" ;;
 	stale) stale "$@" ;;
-	conform) conform "$@" ;;
+	# "conform decisions" (an older pre-commit) checked a format the kit no longer checks.
+	conform) [ "${1:-}" = decisions ] && exit 0; conform ;;
+	audit) audit ;;
 	budget) budget ;;
 	tidy) tidy ;;
 	*) usage ;;

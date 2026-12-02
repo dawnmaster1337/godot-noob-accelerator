@@ -2,12 +2,13 @@
 name: project-audit
 description: Health check of a game project — "audit the project", "is the repo tidy", "are the docs a mess", "why so many tokens", "what keeps going wrong", or a milestone's end. Writes one ranked report, then asks about each fix.
 argument-hint: "[focus, e.g. code, docs, tokens, git, the last milestone]"
-allowed-tools: Read Glob Grep Bash(wc *) Bash(git log *) Bash(git status *) Bash(git worktree list) Bash(tools/dev.sh tidy) Bash(tools/dev.sh stale) Bash(tools/dev.sh budget) Bash(tools/dev.sh conform)
+disable-model-invocation: true
+allowed-tools: Read Glob Grep Bash(wc *) Bash(git log *) Bash(git status *) Bash(git worktree list) Bash(tools/dev.sh audit) Bash(tools/dev.sh budget)
 ---
 
 Focus: $ARGUMENTS
 
-!`if [ -x tools/dev.sh ]; then tools/dev.sh conform 2>&1; tools/dev.sh tidy 2>&1; tools/dev.sh stale 2>&1; tools/dev.sh budget 2>&1; else echo "CHECKS DID NOT RUN (no tools/dev.sh)"; fi; true`
+!`if [ -x tools/dev.sh ]; then tools/dev.sh audit 2>&1; tools/dev.sh budget 2>&1; else echo "CHECKS DID NOT RUN (no tools/dev.sh)"; fi; true`
 
 !`git log --oneline -40 --stat 2>/dev/null | grep -cE 'docs/STATUS.md'; true`
 

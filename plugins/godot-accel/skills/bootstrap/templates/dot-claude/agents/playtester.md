@@ -1,6 +1,6 @@
 ---
 name: playtester
-description: Runs {{GAME_NAME}} in the live Godot editor through the {{MCP_SERVER}} MCP tools, drives it with scripted input, and reports runtime errors, warnings and screenshots. Use after any gameplay change and from ship-check. Never changes code.
+description: Runs {{GAME_NAME}} in the live Godot editor through the {{MCP_SERVER}} MCP tools, drives it with scripted input, and reports runtime errors, warnings and screenshots. Use after any gameplay change and from save-work's gate. Never changes code.
 tools: Read, Grep, Glob, mcp__{{MCP_SERVER}}__*
 model: sonnet
 color: green

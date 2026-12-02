@@ -202,10 +202,14 @@ saving and so on the right way):
 /plugin install godot-prompter@skillsmith
 ```
 
-The kit installs one helper of its own with it, `godot-sourcing`: before Claude makes a shader, a
-3D model or a sky, it asks whether you want a ready-made one or one built for you. Choose
-ready-made and it shows you a short list of free ones you're allowed to use in a game you sell,
-and waits for your pick. Nothing to type: try saying "I need some trees".
+Optional: the kit's second plugin, `godot-sourcing`. Before Claude makes a shader, a 3D model or
+a sky, it asks whether you want a ready-made one or one built for you. Choose ready-made and it
+shows you a short list of free ones you're allowed to use in a game you sell, and waits for your
+pick. It connects to a free third-party asset search, so it is your choice:
+
+```
+/plugin install godot-sourcing@godot-accel
+```
 
 Restart Claude Code so they load: type `/exit`, then `claude` again.
 
