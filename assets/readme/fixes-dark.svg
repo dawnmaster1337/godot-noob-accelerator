@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 1121" width="840" height="1121" role="img" aria-labelledby="t d">
+<title id="t">Plain Claude Code, and with the kit</title>
+<desc id="d">Six rows. Forgets where you stopped: the kit reads its notes first, on any computer (notes in git). Says it works without running anything: it can&#x27;t finish until the checks have run (a hook). Trusts Godot, which exits OK while printing errors: the check reads Godot&#x27;s log and any error fails it (a check). Edits engine files and leaves code unformatted: engine files are blocked and every edit is linted (a hook). Commits whatever, whenever: commits only when you say yes (a setting). Undoes values you tuned by hand: treats your edits as yours and asks first (an instruction). Hooks, checks and settings are enforced, so Claude can&#x27;t skip them; an instruction is told to Claude, which can still miss it.</desc>
+<defs><marker id="head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#A9B5C9"/></marker></defs>
+<g font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif">
+<rect x="1.5" y="1.5" width="837" height="1118" rx="28" fill="#151B26" stroke="#2B3547" stroke-width="3"/>
+<text x="36" y="62" font-size="28" font-weight="700" fill="#A9B5C9" text-anchor="start">Plain Claude Code</text>
+<text x="432" y="62" font-size="28" font-weight="700" fill="#D97757" text-anchor="start">With the kit</text>
+<rect x="16" y="92" width="808" height="139" rx="22" fill="#1F2735" stroke="#35415A" stroke-width="3"/>
+<rect x="406" y="95" width="415" height="133" rx="20" fill="#101622"/>
+<text x="36" y="138" font-size="26" fill="#A9B5C9" text-anchor="start">Forgets where you</text>
+<text x="36" y="173" font-size="26" fill="#A9B5C9" text-anchor="start">stopped, and what you</text>
+<text x="36" y="208" font-size="26" fill="#A9B5C9" text-anchor="start">decided</text>
+<text x="432" y="138" font-size="26" font-weight="700" fill="#EEF2F8" text-anchor="start">Reads its notes first,</text>
+<text x="432" y="173" font-size="26" font-weight="700" fill="#EEF2F8" text-anchor="start">on any computer</text>
+<circle cx="441" cy="199" r="9" fill="#F5C24C"/>
+<text x="460" y="208" font-size="25" font-weight="700" fill="#A9B5C9" text-anchor="start">notes in git</text>
+<line x1="374" y1="161.5" x2="396" y2="161.5" stroke="#A9B5C9" stroke-width="4" stroke-linecap="round" marker-end="url(#head)"/>
+<rect x="16" y="245" width="808" height="139" rx="22" fill="#1F2735" stroke="#35415A" stroke-width="3"/>
+<rect x="406" y="248" width="415" height="133" rx="20" fill="#101622"/>
+<text x="36" y="291" font-size="26" fill="#A9B5C9" text-anchor="start">Says &quot;it works&quot; without</text>
+<text x="36" y="326" font-size="26" fill="#A9B5C9" text-anchor="start">running anything</text>
+<text x="432" y="291" font-size="26" font-weight="700" fill="#EEF2F8" text-anchor="start">Can&#x27;t finish until the</text>
+<text x="432" y="326" font-size="26" font-weight="700" fill="#EEF2F8" text-anchor="start">checks have run</text>
+<circle cx="441" cy="352" r="9" fill="#5CC8A8"/>
+<text x="460" y="361" font-size="25" font-weight="700" fill="#A9B5C9" text-anchor="start">hook</text>
+<line x1="374" y1="314.5" x2="396" y2="314.5" stroke="#A9B5C9" stroke-width="4" stroke-linecap="round" marker-end="url(#head)"/>
+<rect x="16" y="398" width="808" height="139" rx="22" fill="#1F2735" stroke="#35415A" stroke-width="3"/>
+<rect x="406" y="401" width="415" height="133" rx="20" fill="#101622"/>
+<text x="36" y="444" font-size="26" fill="#A9B5C9" text-anchor="start">Trusts Godot, which</text>
+<text x="36" y="479" font-size="26" fill="#A9B5C9" text-anchor="start">exits OK while printing</text>
+<text x="36" y="514" font-size="26" fill="#A9B5C9" text-anchor="start">errors</text>
+<text x="432" y="444" font-size="26" font-weight="700" fill="#EEF2F8" text-anchor="start">Reads Godot&#x27;s log; any</text>
+<text x="432" y="479" font-size="26" font-weight="700" fill="#EEF2F8" text-anchor="start">error fails the check</text>
+<circle cx="441" cy="505" r="9" fill="#5FA3D6"/>
+<text x="460" y="514" font-size="25" font-weight="700" fill="#A9B5C9" text-anchor="start">check</text>
+<line x1="374" y1="467.5" x2="396" y2="467.5" stroke="#A9B5C9" stroke-width="4" stroke-linecap="round" marker-end="url(#head)"/>
+<rect x="16" y="551" width="808" height="174" rx="22" fill="#1F2735" stroke="#35415A" stroke-width="3"/>
+<rect x="406" y="554" width="415" height="168" rx="20" fill="#101622"/>
+<text x="36" y="597" font-size="26" fill="#A9B5C9" text-anchor="start">Edits engine files and</text>
+<text x="36" y="632" font-size="26" fill="#A9B5C9" text-anchor="start">leaves code unformatted</text>
+<text x="432" y="597" font-size="26" font-weight="700" fill="#EEF2F8" text-anchor="start">Engine files are</text>
+<text x="432" y="632" font-size="26" font-weight="700" fill="#EEF2F8" text-anchor="start">blocked; every edit is</text>
+<text x="432" y="667" font-size="26" font-weight="700" fill="#EEF2F8" text-anchor="start">linted</text>
+<circle cx="441" cy="693" r="9" fill="#5CC8A8"/>
+<text x="460" y="702" font-size="25" font-weight="700" fill="#A9B5C9" text-anchor="start">hook</text>
+<line x1="374" y1="638.0" x2="396" y2="638.0" stroke="#A9B5C9" stroke-width="4" stroke-linecap="round" marker-end="url(#head)"/>
+<rect x="16" y="739" width="808" height="139" rx="22" fill="#1F2735" stroke="#35415A" stroke-width="3"/>
+<rect x="406" y="742" width="415" height="133" rx="20" fill="#101622"/>
+<text x="36" y="785" font-size="26" fill="#A9B5C9" text-anchor="start">Commits whatever,</text>
+<text x="36" y="820" font-size="26" fill="#A9B5C9" text-anchor="start">whenever</text>
+<text x="432" y="785" font-size="26" font-weight="700" fill="#EEF2F8" text-anchor="start">Commits only when you</text>
+<text x="432" y="820" font-size="26" font-weight="700" fill="#EEF2F8" text-anchor="start">say yes</text>
+<circle cx="441" cy="846" r="9" fill="#8E7CC3"/>
+<text x="460" y="855" font-size="25" font-weight="700" fill="#A9B5C9" text-anchor="start">setting</text>
+<line x1="374" y1="808.5" x2="396" y2="808.5" stroke="#A9B5C9" stroke-width="4" stroke-linecap="round" marker-end="url(#head)"/>
+<rect x="16" y="892" width="808" height="139" rx="22" fill="#1F2735" stroke="#35415A" stroke-width="3"/>
+<rect x="406" y="895" width="415" height="133" rx="20" fill="#101622"/>
+<text x="36" y="938" font-size="26" fill="#A9B5C9" text-anchor="start">Quietly undoes values</text>
+<text x="36" y="973" font-size="26" fill="#A9B5C9" text-anchor="start">you tuned by hand</text>
+<text x="432" y="938" font-size="26" font-weight="700" fill="#EEF2F8" text-anchor="start">Treats your edits as</text>
+<text x="432" y="973" font-size="26" font-weight="700" fill="#EEF2F8" text-anchor="start">yours and asks first</text>
+<circle cx="441" cy="999" r="9" fill="#EE7FA0"/>
+<text x="460" y="1008" font-size="25" font-weight="700" fill="#A9B5C9" text-anchor="start">instruction</text>
+<line x1="374" y1="961.5" x2="396" y2="961.5" stroke="#A9B5C9" stroke-width="4" stroke-linecap="round" marker-end="url(#head)"/>
+<text x="36" y="1067" font-size="25" font-weight="700" fill="#A9B5C9" text-anchor="start">hook, check, setting: enforced, so Claude can&#x27;t skip them.</text>
+<text x="36" y="1103" font-size="25" fill="#A9B5C9" text-anchor="start">instruction: Claude is told, and can still miss it.</text>
+</g>
+</svg>
