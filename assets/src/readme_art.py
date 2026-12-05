@@ -230,73 +230,20 @@ def button(name, fill, small, big):
 HOLD = {"hook": GREEN, "check": BLUE, "setting": PURPLE, "notes in git": YELLOW, "instruction": PINK}
 
 
-def fixes(t: Theme):
-    """Plain Claude Code on the left, the kit on the right, and what holds each fix."""
+def promises(t: Theme):
     a = Art(t)
-    w = 840
-    rows = [
-        ("Forgets where you stopped, and what you decided", "Reads its notes first, on any computer", "notes in git"),
-        ("Says \"it works\" without running anything", "Can't finish until the checks have run", "hook"),
-        ("Trusts Godot, which exits OK while printing errors", "Reads Godot's log; any error fails the check", "check"),
-        ("Edits engine files and leaves code unformatted", "Engine files are blocked; every edit is linted", "hook"),
-        ("Commits whatever, whenever", "Commits only when you say yes", "setting"),
-        ("Quietly undoes values you tuned by hand", "Treats your edits as yours and asks first", "instruction"),
-    ]
-    size, lh = 26, 35
-    lx, lw, rx, rw = 32, 330, 432, 376
-    a.text(lx + 4, 62, "Plain Claude Code", 28, True, t.soft)
-    a.text(rx, 62, "With the kit", 28, True, ORANGE)
-    y = 92
-    for bad, good, hold in rows:
-        ll = wrap(bad, lw - 20, size)
-        rl = wrap(good, rw - 24, size, bold=True)
-        bh = max(len(ll), len(rl) + 1) * lh + 34
-        a.card(16, y, w - 32, bh, 22)
-        a.rect(rx - 26, y + 3, w - 16 - 3 - rx + 26, bh - 6, 20, t.well)
-        for i, ln in enumerate(ll):
-            a.text(lx + 4, y + 46 + i * lh, ln, size, False, t.soft)
-        for i, ln in enumerate(rl):
-            a.text(rx, y + 46 + i * lh, ln, size, True)
-        hy = y + 46 + len(rl) * lh
-        a.circle(rx + 9, hy - 9, 9, HOLD[hold])
-        a.text(rx + 28, hy, hold, 25, True, t.soft)
-        a.arrow(rx - 58, y + bh / 2, rx - 36, y + bh / 2, 4)
-        y += bh + 14
-    y += 22
-    for i, ln in enumerate(["hook, check, setting: enforced, so Claude can't skip them.",
-                            "instruction: Claude is told, and can still miss it."]):
-        a.text(lx + 4, y + i * 36, ln, 25, i == 0, t.soft)
-    y += 36
-    a.save("fixes", w, y + 18,
-           "Plain Claude Code, and with the kit",
-           "Six rows. Forgets where you stopped: the kit reads its notes first, on any computer (notes "
-           "in git). Says it works without running anything: it can't finish until the checks have run "
-           "(a hook). Trusts Godot, which exits OK while printing errors: the check reads Godot's log "
-           "and any error fails it (a check). Edits engine files and leaves code unformatted: engine "
-           "files are blocked and every edit is linted (a hook). Commits whatever, whenever: commits "
-           "only when you say yes (a setting). Undoes values you tuned by hand: treats your edits as "
-           "yours and asks first (an instruction). Hooks, checks and settings are enforced, so Claude "
-           "can't skip them; an instruction is told to Claude, which can still miss it.")
-
-
-def numbers(t: Theme):
-    """Three numbers for a reader deciding whether this is worth it."""
-    a = Art(t)
-    w, h = 840, 290
-    tiles = [(ORANGE, "~3k", "tokens it adds to each session"),
-             (BLUE, "170+", "tests on a real Godot, on every push"),
-             (GREEN, "MIT", "plain Markdown and bash in your repo; free")]
-    tw = (w - 32 - 2 * 20) / 3
-    for i, (col, big, small) in enumerate(tiles):
-        x = 16 + i * (tw + 20)
-        a.card(x, 16, tw, h - 32, 24)
-        a.rect(x + 24, 40, 56, 8, 4, col)
-        a.text(x + 24, 124, big, 66, True, col)
-        a.para(x + 24, 174, small, tw - 44, 25, fill=t.soft, lh=1.3)
-    a.save("numbers", w, h, "The kit in three numbers",
-           "About 3,000 tokens added to each session. More than 170 tests on "
-           "a real Godot on every push. MIT licence: plain Markdown and bash in your repo, free.",
-           panel=False)
+    w, h = 880, 280
+    cols = [(152, BLUE, "notebook", "It remembers", "where you stopped"),
+            (440, GREEN, "shield", "It checks first", "before you see it"),
+            (728, YELLOW, "sliders", "It asks first", "before it saves")]
+    for cx, col, ic, title, sub in cols:
+        a.circle(cx, 92, 58, col)
+        a.icon(ic, cx - 37, 55, NAVY, 1.16)
+        a.text(cx, 200, title, 38, True, anchor="middle")
+        a.text(cx, 242, sub, 28, False, t.soft, "middle")
+    a.save("promises", w, h, "Three habits the kit adds",
+           "Three icons with labels. It remembers where you stopped. It checks first, before you "
+           "see it. It asks first, before it saves.")
 
 
 def loop(t: Theme):
@@ -326,8 +273,7 @@ def loop(t: Theme):
 def main():
     for t in (LIGHT, DARK):
         hero(t)
-        fixes(t)
-        numbers(t)
+        promises(t)
         loop(t)
     button("btn-beginner", YELLOW, "New to all of this?", "Start the beginner's guide")
     button("btn-quickstart", BLUE, "Already use Claude Code?", "5-minute quick start")

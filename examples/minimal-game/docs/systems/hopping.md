@@ -1,6 +1,6 @@
 # Hopping and pads: what is true now
 
-Updated 2026-03-14 (session 3).
+Updated 2026-03-14 (session 4).
 
 ## 1. Overview
 
@@ -24,7 +24,8 @@ The frog hops one pad at a time on a button press; pads sink after a landing and
 
 ## 5. Open
 
-No wobble yet; the run doesn't end on a sunk pad yet (plan tasks 3–4).
+No wobble yet; the run doesn't end on a sunk pad yet (plan tasks 3–4). Known bug: the hop target
+can pick a sunk pad (`docs/known-bugs.md`).
 
 ## 6. Sources
 

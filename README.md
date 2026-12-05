@@ -2,160 +2,157 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/hero-dark.svg">
-  <img src="assets/readme/hero.svg" alt="Godot Noob Accelerator. A Claude Code plugin for Godot 4. Claude Code builds your game; the kit keeps it careful." width="100%">
+  <img src="assets/readme/hero.svg" alt="Godot Noob Accelerator. Make a Godot game with Claude Code, without the mess. Pip, a round robot holding a game controller, stands beside the title." width="100%">
 </picture>
 
 [![Latest release](https://img.shields.io/github/v/release/dawnmaster1337/godot-noob-accelerator?label=release&color=d97757&cacheSeconds=3600)](https://github.com/dawnmaster1337/godot-noob-accelerator/releases)
-[![Tests](https://img.shields.io/github/actions/workflow/status/dawnmaster1337/godot-noob-accelerator/tests.yml?branch=main&label=tests)](https://github.com/dawnmaster1337/godot-noob-accelerator/actions/workflows/tests.yml)
-[![Godot 4](https://img.shields.io/badge/Godot-4.x-478cbf?logo=godotengine&logoColor=white)](https://godotengine.org)
+[![Tests](https://github.com/dawnmaster1337/godot-noob-accelerator/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/dawnmaster1337/godot-noob-accelerator/actions/workflows/tests.yml)
+[![Tested on Godot 4.7](https://img.shields.io/badge/tested%20on-Godot%204.7-478cbf?logo=godotengine&logoColor=white)](https://godotengine.org)
+[![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)](https://code.claude.com/docs)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-5cc8a8)](LICENSE)
 
-**Claude Code can build a Godot game for you. Left alone, it forgets where you were, says "done"
-before anything ran, and can quietly undo what you tuned. This kit fixes that, mostly with hooks
-and checks rather than more instructions.**
+**A free Claude Code plugin for making a Godot 4 game over weeks, not an afternoon. It gives
+Claude notes to read at the start of every session, checks to run before it shows you anything,
+and the habit of asking before it commits.**
 
 <a href="docs/beginners-guide.md"><img src="assets/readme/btn-beginner.svg" alt="New to all of this? Start the beginner's guide" width="400"></a>
 <a href="#install"><img src="assets/readme/btn-quickstart.svg" alt="Already use Claude Code? 5-minute quick start" width="400"></a>
 
 </div>
 
-## What changes
+## What it does
 
-<p align="center">
+You describe what you want in plain words. Claude writes the code, keeps the notes and runs the
+checks. You play the game and decide. You don't need to know how to code.
+
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/fixes-dark.svg">
-  <img src="assets/readme/fixes.svg" width="760" alt="Six rows. Forgets where you stopped: the kit reads its notes first, on any computer (notes in git). Says it works without running anything: it can't finish until the checks have run (a hook). Trusts Godot, which exits OK while printing errors: the check reads Godot's log and any error fails it (a check). Edits engine files and leaves code unformatted: engine files are blocked and every edit is linted (a hook). Commits whatever, whenever: commits only when you say yes (a setting). Undoes values you tuned by hand: treats your edits as yours and asks first (an instruction). Hooks, checks and settings are enforced; an instruction can still be missed.">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/promises-dark.svg">
+  <img src="assets/readme/promises.svg" alt="Three habits: it remembers where you stopped, it checks first before you see it, it asks first before it saves." width="100%">
 </picture>
-</p>
 
-## How you use it
+- **It writes things down.** Where you stopped, what's next and what you decided are kept in
+  plain files in your game's git repository. Claude reads them at the start of every session, on
+  any computer.
+- **It checks before you see anything.** Godot can report success while your game prints errors.
+  The kit's checks read what Godot printed, and Claude quotes what they said. A pass means the
+  game loads and starts without errors, not that it is fun or right: that's still your play-test.
+- **It asks first:** before every commit, before changing a value you tuned by hand, and before
+  looking outside your game's folder. Claude Code's permission settings enforce the first; the
+  other two are rules Claude is told to follow, not locks.
 
-You type a few words; the kit's skills do the rest. Claude asks one question at a time, each with
-a suggestion: type **APR** ("as per recommendation") to take it.
+## How a session goes
 
+Say **resume** to start: Claude checks for work pushed from your other computers (and asks before
+pulling it), reads where you stopped, and suggests one task. A new feature gets a few questions,
+one at a time, each with a recommendation (type **APR**, "as per recommendation", to take it),
+then a short plan for your OK before any code. When you like the result, say **save work**:
+Claude runs every check, then asks before it commits. Say **wrap up** at the end of the day.
 
-| You say | Claude… |
+## What it installs, runs and costs
+
+| | |
 |---|---|
-| **resume** | fetches, reads where you stopped, proposes one task |
-| **I want to add…** | asks a few questions, writes a short plan, waits for your OK |
-| **feels too slow** | changes a tuning value you can see, not the code |
-| **save work** | runs every check, then commits only on your yes |
-
-## Proof, not promises
-
-Godot exits 0 even when the game is broken. Here a script looks for a node that isn't there:
-
-```console
-$ godot --headless --path . --quit-after 60 > /dev/null 2>&1; echo "exit code: $?"
-exit code: 0
-
-$ tools/dev.sh check
-FAIL tests/smoke_check.tscn (exit 0, Godot printed errors)
-while playing the main scene:
-ERROR: Node not found: "HealthBar" (relative to "/root/Main").
-```
-
-<p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/numbers-dark.svg">
-  <img src="assets/readme/numbers.svg" width="760" alt="About 3,000 tokens added to each session. More than 170 tests on a real Godot on every push. MIT licence: plain Markdown and bash in your repo, free.">
-</picture>
-</p>
-
-<details>
-<summary><b>For the sceptical: what is enforced, what is only asked, what it costs</b></summary>
-<br>
-
-| Behaviour | Held by | Can Claude skip it? |
-|---|---|---|
-| Run the checks before finishing a turn that changed game files | Stop hook | No (it blocks once per batch of changes) |
-| Engine-owned files (`.godot/`, `*.import`, `*.uid`) and third-party `addons/` | PreToolUse hook + deny rules | No (for Claude's edit tools) |
-| Format and lint every GDScript edit | PostToolUse hook + pre-commit | No |
-| Commit only on your yes; no `reset --hard`, `clean`, `add -A` | Permission ask and deny rules | No |
-| A check fails on any error Godot prints | `tools/dev.sh check` | No |
-| Session start: uncommitted edits, what's next, tool health | SessionStart hook | No (facts, no commands) |
-| One question at a time; never rate your work; your edits are yours | Instructions (`CLAUDE.md`, one rule file) | Yes: it's a prompt |
-
-- **Context cost.** A new project loads about 7,000 characters every session (CLAUDE.md and one
-  rule file); the plugin adds about 1,000 tokens of skill descriptions. Everything else loads on
-  demand: path-scoped rules when Claude touches matching files, skills when they run. A test fails
-  the build if the always-loaded templates pass 9,000 characters.
-- **What a pass means.** Every script, scene, resource and shader loads, and the main scene runs
-  for a second without an error. Not that the game is fun or finished: that's your playtest.
-- **What's measured.** The tests prove the machinery works on a real Godot 4.7.2 (and 4.8-rc).
-  Nobody has measured whether games come out better than with plain Claude Code.
-- **What it isn't.** Not Godot know-how (pair it with
-  [GodotPrompter](https://github.com/jame581/GodotPrompter)). Not a framework: plain Markdown
-  notes and one bash script in your repo. Uninstall the plugin and the notes stay readable.
-- **Network.** The kit calls nothing of its own; `resume` runs `git fetch` and asks before
-  pulling. The optional `godot-sourcing` plugin talks to a free
-  third-party asset search ([3D Asset Server](https://3d.shep.bot/docs),
-  [privacy](https://3d.shep.bot/privacy)) when installed.
-- **Tested on** Linux. Windows and macOS should work; nobody has run the whole kit there yet.
-
-</details>
+| **Files it adds** | About 13 you'll see (notes, a check script, a smoke test, lint settings) and about 20 in hidden folders (Claude's rules, git hooks). More appear when your game needs them. [Every file](docs/structure.md) |
+| **Files it changes** | Each on your yes: appends to `.gitignore` and `.gitattributes`; merges permissions into `.claude/settings.json`; turns on its git hooks (`git config core.hooksPath .githooks`); in a GDScript project, makes an untyped variable an error in `project.godot` (so code pasted without types, as in many tutorials, fails until it gets them) |
+| **Runs on its own** | Six hooks: a start-up note when a session starts; a reminder of rules you've had to repeat, with each message; a block on edits to Godot's own files (`.godot/`, `.import`, `.uid`); after each edit to a `.gd` file, `gdformat` (it rewrites the file's formatting) and `gdlint`; a lint of `.gd` files a shell command changed (reported, never blocking); and a nudge to run the checks before Claude finishes. Installed for one project, they run only there. [How it works](docs/how-it-works.md) |
+| **Context it uses** | About 9,000 characters (roughly 2,300 tokens) of notes, one rule file and skill descriptions at the start of every session, measured on a fresh project. Up to 10,000 more load when Claude works on scripts, scenes, docs or tests, and a skill's steps load only when it runs. Size budgets, checked on every save, stop the notes growing |
+| **Permissions** | Claude Code asks before every commit and push. It runs these without asking: `tools/dev.sh`, `gdlint`, `gdformat`, headless Godot checks, and read-only git (`status`, `diff`, `log`, `fetch`). It refuses `rm -rf`, `sudo`, `git reset --hard`, `git clean`, `git add -A` and `git add .`, force pushes, and reading `.env` files. [The full list](plugins/godot-accel/skills/bootstrap/templates/dot-claude/settings.suggested.json) |
+| **Network** | The kit connects to nothing of its own: `resume` runs `git fetch` and asks before pulling. The optional `godot-sourcing` plugin ([below](#find-or-build-your-call)) connects each session to a free third-party asset search, the [3D Asset Server](https://3d.shep.bot/docs) (no account; [its privacy policy](https://3d.shep.bot/privacy)); it receives your search words only when you choose to find something |
+| **Tested on** | Linux, Godot 4.7.2. Every push runs the kit's [test suite](tests/run.sh) against real Godot, GUT and gdUnit4 (and against Godot 4.8 release candidates, allowed to fail). Windows and macOS should work; nobody has run the whole kit there yet. The throwaway save folder that keeps checks off your real saves works on Linux only |
+| **What's proven** | That the kit's scripts, hooks and checks do what they say: the test suite. That Claude follows the kit's rules: not measured on this version (the few behaviour tests from November 2026 ran once each, on an older version). That games come out better than with plain Claude Code: nobody has measured |
+| **Cost** | The kit is free. Claude Code needs a paid Claude plan |
+| **Removing it** | [Turn parts off, or remove it](docs/customising.md#remove-the-kit) |
 
 ## Is it for you?
 
-| If you… | The kit… |
+| | |
 |---|---|
-| ✅ **Never written code** | Made for you: the [beginner's guide](docs/beginners-guide.md) goes from nothing installed to something moving, in about an hour |
-| ✅ **A game you'll work on for weeks** | That's where it pays off: notes, checks and decisions survive every session and machine |
-| 🟡 **A weekend jam** | Plain Claude Code is enough |
-| 🟡 **A seasoned developer** | Take the parts you like: [every rule can be changed](docs/customising.md) or turned off |
+| **Never written code** | Yes. The [beginner's guide](docs/beginners-guide.md) takes about an hour and a half, from nothing installed to a character moving on screen. On Windows and macOS, expect to hit something nobody has tested yet |
+| **Made a few things** | Yes. [Install](#install) in five minutes, then say **resume** each session |
+| **A game you'll finish this weekend** | Probably not worth it: the notes and checks pay off over weeks. A small first game you'll keep working on does count |
+| **A seasoned developer** | Maybe. It asks a lot of questions, and some context. Its rules are plain files you can change or delete ([make it yours](docs/customising.md)) |
+
+We're beginners too: this is how we keep Claude Code careful on our own games, shared in case it
+helps you.
+
+## Find or build: your call
+
+An optional second plugin, `godot-sourcing`: `/plugin install godot-sourcing@godot-accel`.
+Before Claude makes a model, a shader, a texture, a sky or an addon, it asks: find a ready-made
+one, or build it here? It recommends neither. **Find** shows up to five free options you may use
+in a game you sell, each with its licence, waits for your pick and records the credit (an addon is
+code that runs inside the Godot editor, so Claude reads it first). **Build** means Claude writes
+it in your project: code, a shader, or a model made of simple shapes.
 
 ## Install
 
-You need Godot 4, git and Claude Code. Start Claude Code **in your game's folder** (the one with
-`project.godot`), then run these one at a time:
+**First time?** Follow the **[beginner's guide](docs/beginners-guide.md)**.
 
-```
-/plugin marketplace add dawnmaster1337/godot-noob-accelerator
-```
+**Already set up?** You need Godot 4, git and Claude Code, and the `godot` command working in a
+terminal (the checks need it).
 
-```
-/plugin install godot-accel@godot-accel
-```
+1. Start Claude Code **in your game's folder**, the one with `project.godot`.
+2. Add the kit. Run these one at a time:
 
-Pick **this repository (project scope)** when asked. Restart Claude Code in the same folder, then:
+   ```
+   /plugin marketplace add dawnmaster1337/godot-noob-accelerator
+   ```
 
-```
-/godot-accel:bootstrap
-```
+   ```
+   /plugin install godot-accel@godot-accel
+   ```
 
-It asks a few questions (**APR** takes its suggestion) and writes 13 files you'll see and 21
-hidden ones. A game that already has its own notes: `/godot-accel:realign` moves them into place
-and keeps every fact.
+   When it asks where, pick **this repository (project scope)**, so the kit loads only in this
+   game.
+3. Restart Claude Code in the same folder, then set the project up:
 
-<details>
-<summary><b>Optional extras, updating, test branches</b></summary>
-<br>
+   ```
+   /godot-accel:bootstrap
+   ```
 
-- **Find or build** (`godot-sourcing`): before Claude makes a shader, model, texture or addon, it
-  asks whether you want a free, licence-checked ready-made one or one built here.
-  `/plugin install godot-sourcing@godot-accel`.
-- **Updating:** `/plugin marketplace update godot-accel`, then `/plugin` → godot-accel → update,
-  then a new session, then say **update the kit** in your project. From 0.6 it walks you through
-  the 0.7 slim-down one file at a time, keeps every line your project wrote, and ends in one
-  commit you can revert.
-- **A test branch:** add `"ref": "<branch>"` to the `godot-accel` entry's `source` under
-  `extraKnownMarketplaces` in `~/.claude/settings.json`, then
-  `claude plugin marketplace add 'dawnmaster1337/godot-noob-accelerator#<branch>'` and
-  `claude plugin update godot-accel@godot-accel`. Don't run `marketplace remove`: it uninstalls
-  the kit.
+   It asks a few questions, shows the files it will write, and waits for your yes.
 
-</details>
+> [!TIP]
+> **Already started a game with its own notes?** Type `/godot-accel:realign` instead. It moves
+> them into the kit's places and keeps everything.
 
 ## Guides
 
-[Beginner's guide](docs/beginners-guide.md) · [How it works](docs/how-it-works.md) ·
-[Every file](docs/structure.md) · [Make it yours](docs/customising.md) ·
-[Companions](docs/companions.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+| Guide | What's in it |
+|---|---|
+| [Beginner's guide](docs/beginners-guide.md) | From nothing installed to a moving character, step by step |
+| [How it works](docs/how-it-works.md) | What Claude does each session, what runs on its own, and the failure behind each rule |
+| [Every file](docs/structure.md) | What the kit adds to your project, and why |
+| [Make it yours](docs/customising.md) | Change rules, add steps, turn things off, remove the kit |
+| [Companions](docs/companions.md) | Other plugins that work well beside it, like GodotPrompter for Godot know-how |
+| [Example notes](examples/minimal-game/) | What the kit's files look like a few sessions into a made-up game |
 
-Got stuck? [Open an issue](https://github.com/dawnmaster1337/godot-noob-accelerator/issues/new/choose),
-even if it's just "I gave up at step 2". Your project learned something?
-`/godot-accel:harvest-learnings` drafts feedback with your game's details removed.
+## Tell us how it went
 
-<sub>Made by a beginner, for beginners: it works for our own games and might not for yours.
-[MIT licence](LICENSE). Pip and the artwork are drawn by `assets/src/make_art.py`, under the same
-licence. Not affiliated with or endorsed by the Godot Foundation or Anthropic.</sub>
+Especially if you got stuck: that's the most useful thing we can hear.
+[Open an issue](https://github.com/dawnmaster1337/godot-noob-accelerator/issues/new/choose), even
+if it's just "I gave up at step 2". Your project learned something? Type
+`/godot-accel:harvest-learnings` and it drafts feedback with your game's details removed.
+
+<details>
+<summary><b>Updating, trying a test branch, contributing</b></summary>
+<br>
+
+- **Updating:** run `/plugin marketplace update godot-accel`, then `/plugin` → godot-accel →
+  update, and start a new session. Then say **update the kit** in your project: from 0.6 it walks
+  you through the 0.7 slim-down one file at a time, keeps every line your project wrote, and ends
+  in one commit you can revert. Still the old version? Run the marketplace update again: it can
+  reuse a stale copy.
+- **Trying a test branch:** in `~/.claude/settings.json` (and the project's
+  `.claude/settings.json`, if it lists the kit), add `"ref": "<branch>"` to the `godot-accel`
+  entry's `source` under `extraKnownMarketplaces`. Then run
+  `claude plugin marketplace add 'dawnmaster1337/godot-noob-accelerator#<branch>'` and
+  `claude plugin update godot-accel@godot-accel`. Remove the `ref` to go back. Don't run
+  `claude plugin marketplace remove`: it uninstalls the kit and rewrites the project's settings.
+- [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+</details>
+
+<sub>[MIT licence](LICENSE). Pip the robot and the artwork in `assets/` are part of this repo,
+under the same licence, and drawn by `assets/src/make_art.py`. Not affiliated with or endorsed by
+the Godot Foundation or Anthropic.</sub>

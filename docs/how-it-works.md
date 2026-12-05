@@ -15,24 +15,24 @@ it** → **save work** (commit on your yes) → … → **wrap up** (STATUS, les
 
 ## 1. Starting a session
 
-**What happens:** the session-start hook gives Claude a status card (or, if the session started
+**What happens:** the session-start hook gives Claude a start-up note (or, if the session started
 one folder too high or low, where the project really is): uncommitted and unpushed
 work, what's in `inbox/`, STATUS's "Next" paragraph, whether `godot` is reachable, and your own
 standing guard (`.claude/start-guard.md`). You say **resume**; Claude fetches, shows incoming
 commits from your other machine and asks before pulling, reads `docs/STATUS.md`, looks for
-half-done work from a rushed ending, processes the inbox, and proposes **one task** for the
-session: roadmap tasks are sized S/M/L, each with a "Done when" line, and the first is a
-"green baseline" (every check passes) so later tasks can trust the checks.
+half-done work from a rushed ending, processes the inbox (then empties it), and proposes **one
+task** for the session: roadmap tasks are sized S/M/L, each with a "Done when" line, and the
+first is a "green baseline" (every check passes) so later tasks can trust the checks.
 
 **Why:** a hook's "0 commits not pushed" is not a fetch, and a machine once rebuilt work another
 machine had already pushed. Sessions also end abruptly (usage limits), so resume looks for loose
-ends instead of trusting the last summary. One task per session, then `/clear`, kept another
-project at 22 finished stages in four days.
+ends instead of trusting the last summary. One task per session, then a fresh start, keeps the
+chat short, so Claude works from the notes rather than from a long, half-remembered conversation.
 
 **Coming back after a while,** or after a plugin update: bootstrap stamps the kit version into
-the project, and the card says when the project is behind. **update the kit** then adds the new
-template files and merges new rule lines into the project's own versions, asking wherever a kit
-line would change something the user wrote.
+the project, and the start-up note says when the project is behind. **update the kit** then adds
+the new template files and merges new rule lines into the project's own versions, asking wherever
+a kit line would change something the user wrote.
 
 ## 2. Planning
 
@@ -82,10 +82,9 @@ project's own file formats. The shape file and `conform` make the structure chec
 
 `.claude/memory/` lives in the repo, so it's on every machine and visible to any agent. CLAUDE.md
 imports its index (`@.claude/memory/MEMORY.md`). Only the index loads at start, so any rule that
-must never be missed is also copied, in one line, into CLAUDE.md's **Hard rules**. Two of them:
+must never be missed is also copied, in one line, into CLAUDE.md's **Hard rules**. One of them:
 Claude asks before looking anywhere outside the project (your home folder, other drives, running
-programs), and writes code comments, docs and commit messages in plain full sentences, whatever
-style you chat in.
+programs).
 
 Claude Code has a memory of its own, kept on one machine and switched on by default. Two memories
 drift apart, so the project's settings turn that one off (`"autoMemoryEnabled": false`) and this
@@ -110,15 +109,17 @@ rule saved to the machine-local memory never reached the second computer.
 - Before Claude finishes a turn in which it changed game files: the stop hook asks it to run the
   checks covering them, or to say why they can't run (once per batch of changes).
 - After each small step: only the checks covering what changed (`tools/dev.sh check <name>`), and
-  `tools/dev.sh run`: the game headless for about ten seconds, failing on any error it prints.
-  Godot's cache is refreshed only when files changed.
-- Per task (`save-work`'s gate): lint, every headless check (`tools/dev.sh check`), a play-test, fixes,
-  "To try:" for you, a proposed commit. The smoke check loads every script, scene, resource and
-  shader outside `addons/` (also the ones nothing uses yet), then plays the main scene for about
-  a second. Any error Godot prints fails a check, even when Godot exits as if all is well, and
-  the failure names the file it came from. A run where no check ran fails. `check <name>` runs
-  only the named checks, without the smoke check. It is a floor, not proof the game is fun or
-  right: that's your play-test.
+  `tools/dev.sh run`: the game headless for 600 frames (a few seconds), failing on any error it
+  prints. Godot's cache is refreshed only when files changed.
+- Per task (`save-work`'s gate): lint, every headless check (`tools/dev.sh check`), a play-test,
+  fixes, "To try:" for you, a proposed commit. The smoke check loads every `.gd` script, scene
+  (`.tscn`), resource (`.tres`) and shader (`.gdshader`) outside `addons/` (also the ones nothing
+  uses yet; C# scripts are not loaded), then plays the main scene for about a second. Any error
+  Godot prints fails a check, even when Godot exits as if all is well, and the failure names the
+  file it came from. A run where no check ran fails. `check <name>` runs only the named checks,
+  without the smoke check. It is a floor, not proof the game is fun or right: that's your play-test.
+  Apart from the smoke check, Claude writes the checks itself, and `.claude/rules/checks.md` makes
+  it break each new one on purpose once, to prove it can fail.
 - At milestones only: the `adversarial-reviewer`, given the intent but never Claude's own
   summary. Obvious fixes happen at once; design questions come to you one at a time.
 - `.githooks/` (on once you run `git config core.hooksPath .githooks`): formats and lints the
@@ -129,19 +130,19 @@ rule saved to the machine-local memory never reached the second computer.
   check output, review every case first, sort every finding (a measurable defect is fixed before
   you see the work, a matter of taste is yours to call), show it neutrally, **never rate it for
   you, good or bad**, and propose no redo before you have judged the result in front of you.
-- `.claude/rules/checks.md`: a new check is broken once on purpose to prove it can fail, and
-  every check runs with a throwaway `user://` (on Linux), so it never touches your real saves.
+- Every game run in `tools/dev.sh` gets a throwaway `user://` folder, so a check never touches
+  your real saves. This works on Linux only; on Windows and macOS checks still use the real one.
 
-**Why:** "the user was the QA" was the most expensive failure in the source project: defects a
-check would have caught reached the user round after round. Praise for output the user then
-disliked cost trust and money. So did the opposite: twice a measurement failed a generated asset
-and a paid replacement was proposed, and both times the user looked and kept it.
+**Why:** in the project the kit grew out of, the user was the QA: defects a check would have
+caught reached them round after round. Praising work the user then disliked cost trust. So did
+the opposite: twice a measurement failed an asset and Claude proposed replacing it, and both
+times the user looked and kept it.
 
 ## 6. Tuning, your hand edits and playtests
 
 - Every value you feel (speed, timing, jump height) lives in a `Tuning` Resource you can change
   in the Inspector; each system page says where (`.claude/rules/tuning.md`).
-- Uncommitted scene and resource changes are treated as yours: the session-start card lists
+- Uncommitted scene and resource changes are treated as yours: the start-up note lists
   them, and Claude builds on them instead of reverting them.
 - "Too floaty" becomes a tuning change before a code change; bundled requests are built one
   piece at a time with a playtest after each; every task ends with what to open and try.
@@ -174,7 +175,7 @@ then trims every always-read file to its character budget (`.claude/budgets.md`)
 paths (`tools/dev.sh stale`).
 
 `tools/dev.sh budget` checks the budgets and the 400-character line limit; every save runs it,
-and the session-start card warns when STATUS is over. An addition that takes a file near its
+and the start-up note warns when STATUS is over. An addition that takes a file near its
 budget trims it back to 90% in the same edit, by moving or deleting whole lines, never by
 squeezing words.
 
@@ -208,11 +209,11 @@ nobody can find their way around.
   per-task loop.
 - A session that works in a git worktree (the desktop app can start one per session) gets the
   kit's hooks for that worktree: its files are guarded, its checks are asked for, and its own
-  notes are on the start card. The main checkout is left alone.
-- The `parallel-work` skill (before Claude starts helper agents or long jobs): each helper agent's brief names the files it owns and the
-  ones it must not touch, and its own log names; work an agent reports done is checked before you
-  hear it's done; heavy builds take turns; long work sends news at each milestone; and either you
-  or Claude runs a command, never both.
+  notes are in its start-up note. The main checkout is left alone.
+- The `parallel-work` skill (before Claude starts helper agents or long jobs): each helper agent's
+  brief names the files it owns and the ones it must not touch, and its own log names; work an agent
+  reports done is checked before you hear it's done; heavy builds take turns; long work sends news
+  at each milestone; and either you or Claude runs a command, never both.
 
 ## 11. Feeding back to the kit
 

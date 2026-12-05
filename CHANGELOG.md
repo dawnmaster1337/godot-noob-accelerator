@@ -3,6 +3,25 @@
 All notable changes. Versions follow the plugin's `version` in
 `plugins/godot-accel/.claude-plugin/plugin.json`.
 
+## Unreleased — the README and guides, rewritten after an adversarial review
+
+Docs only; no plugin files change. Two fresh readers (one who has never coded, one professional
+Godot developer) and a check of every claim against the code found the docs served neither
+audience, every example was invented, and the proof claims outran the evidence.
+
+- **The README is one page for deciding:** what the kit does, how a session goes, and a table
+  above Install of what it adds and changes, what runs on its own (all six hooks), what it costs
+  in context (about 9,000 characters, roughly 2,300 tokens, a session on a fresh project), what
+  runs without asking and what is refused, the network, what is tested, and how to remove it.
+  Gone: the console example and the "What changes" and numbers pictures.
+- **The guides drop claims that weren't true:** a ten-second headless run (it is 600 frames, a
+  few seconds), every script loaded (C# isn't), every rule switchable, setup in an hour, a chat
+  style rule among the hard rules. `docs/structure.md`'s rule rows are one plain sentence each
+  and list all six hooks; `docs/customising.md` gains how to turn parts off and remove the kit
+  and loses tips unrelated to the kit; `docs/companions.md`'s install lines are corrected;
+  `docs/README.md` is gone.
+- **The example project** is rebuilt from the 0.7.0 templates and no longer contradicts itself.
+
 ## 0.7.0 — lean: a third of the context, checks you can trust
 
 godot-accel 0.7.0, godot-sourcing 0.2.0. **Update:** yes. Say **update the kit** in each project:

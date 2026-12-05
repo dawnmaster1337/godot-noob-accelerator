@@ -6,9 +6,10 @@ This guide is for you if you've never used Claude Code, never made a game in God
 never written code. You describe your game in plain English; Claude writes the code, keeps the
 notes and checks its own work. You play it, react, and decide.
 
-Setting up takes about an hour the first time. After that, every session starts with one word.
+Setting up takes about an hour and a half the first time. After that, every session starts with
+one word.
 
-<img src="../assets/docs/guide-journey.svg" alt="Your first hour, as a road with ten stops: what it all is, 5 minutes; accounts, 10; install the tools, 30; make the project, 5; start Claude, 5; install the kit, 5; set it up, 10; back it up, 5; make something; every day after." width="100%">
+<img src="../assets/docs/guide-journey.svg" alt="Your first 90 minutes, as a road with ten stops: what it all is, 5 minutes; accounts, 10; install the tools, 30; make the project, 5; start Claude, 5; install the kit, 5; set it up, 10; back it up, 5; make something; every day after." width="100%">
 
 <img src="../assets/docs/three-words.svg" alt="Three words to remember: resume to start a session, save work after each thing you like, wrap up at the end of the day." width="100%">
 
@@ -138,6 +139,8 @@ The kit works without them, but those checks are then off. Claude's start-up not
 one is missing, so you know.
 
 ✅ **Check:** in a terminal, `git --version` and `claude --version` each print a version number.
+Once Claude has set up the `godot` command (3.2), `godot --version` does too. Without it, Claude
+can write code but can't run any of the checks.
 
 ## 4. Make your game's project
 
@@ -369,6 +372,7 @@ Your project's own `docs/guides/start-here.md` has this table too.
 | **skill** | A recipe Claude follows for a job (setting up, saving, planning) |
 | **subagent** | A helper Claude sends off to do one job, like a reviewer |
 | **hook** | An automatic check that runs on its own at certain moments |
+| **smoke test** | The kit's first check: it loads your scripts, scenes and shaders, plays your game for a second, and fails on any error Godot prints |
 | **plugin** | An add-on for Claude Code. This kit is one |
 | **MCP server** | An optional bridge that lets Claude control another program, like the Godot editor |
 | **APR** | "As per recommendation": take Claude's suggested answer |
@@ -377,7 +381,6 @@ Your project's own `docs/guides/start-here.md` has this table too.
 
 <img src="../assets/docs/docs-map.svg" alt="Five guides: the beginner's guide, how it works, every file the kit adds, making it yours, and companions." width="100%">
 
-- [All the guides](README.md), with pictures.
 - [How it works](how-it-works.md): how the kit runs a project, and the failure behind each habit.
 - [Structure](structure.md): every file the kit creates, and why.
 - [Customising](customising.md): change the rules to fit how you work, as you grow.

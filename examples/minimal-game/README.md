@@ -8,7 +8,7 @@ real project and there's no game code here: only the docs layer.
 |---|---|
 | `CLAUDE.md` | A filled-in CLAUDE.md (no canon, no MCP, push on) |
 | `.claude/memory/` | The index and one feedback memory with its Why and How to apply |
-| `docs/STATUS.md` | A STATUS after three sessions |
+| `docs/STATUS.md` | A STATUS after four sessions, with a look not yet seen working and one open question |
 | `docs/decisions/` | The index and one decision record with the user's answers |
 | `docs/plans/` | The roadmap and one feature plan, half ticked |
 | `docs/systems/hopping.md` | A "what is true now" page |

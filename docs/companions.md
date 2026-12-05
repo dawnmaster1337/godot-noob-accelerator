@@ -28,11 +28,11 @@ search each session, so it is your choice:
 
 ```
 /plugin marketplace add alexmeckes/godot-claude-skills
-/plugin install godot-claude-skills
+/plugin install godot-claude-skills@godot-claude-skills
 ```
 
-godot-mcp-skills has no marketplace yet: clone it, then `claude plugins install
-/path/to/godot-mcp-skills` (its README).
+godot-mcp-skills has no marketplace yet: download it (`git clone` its repository), then start
+Claude Code with `claude --plugin-dir /path/to/godot-mcp-skills`. Its README has the details.
 
 ## Before you add several
 

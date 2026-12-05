@@ -216,7 +216,7 @@ def journey():
              ("Set it up", "10 min"), ("Back it up", "5 min"), ("Make something", "your pace"),
              ("Every day", "")]
     cols = [BLUE, YELLOW, GREEN, PINK, PURPLE, BLUE, YELLOW, GREEN, ORANGE, INK]
-    b = [heading("Your first hour", "Ten parts. Each ends with a check, so you know it worked.")]
+    b = [heading("Your first 90 minutes", "Ten parts. Each ends with a check, so you know it worked.")]
     xs = [140 + i * 250 for i in range(5)]
     y1, y2 = 230, 470
     road = (f'<path d="M{xs[0]} {y1} H{xs[4]} a120 120 0 0 1 0 {y2 - y1} H{xs[0]}" fill="none" '
@@ -232,7 +232,7 @@ def journey():
         if m:
             b.append(text(x, y + 108, m, 22, False, SOFT, "middle"))
     b.append(icon("flag", xs[0] - 120, y2 - 40, ORANGE, 1.1))
-    svg("assets/docs/guide-journey.svg", 1280, 630, "Your first hour",
+    svg("assets/docs/guide-journey.svg", 1280, 630, "Your first 90 minutes",
         "A road with ten stops: what it all is, 5 minutes; accounts, 10; install the tools, 30; make "
         "the project, 5; start Claude, 5; install the kit, 5; set it up, 10; back it up, 5; make "
         "something, at your pace; every day after.",
@@ -267,7 +267,7 @@ def inside():
     b.append(text(560, 244, "reads the kit, works in your project", 23, False, CREAM))
     parts = [
         (BLUE, "Skills", "Recipes your words start: resume, plan-feature, save-work, update…"),
-        (GREEN, "Hooks", "Run on their own: the start card, the file guard, lint, the stop check."),
+        (GREEN, "Hooks", "Run on their own: the start-up note, the file guard, lint, the stop check."),
         (YELLOW, "Rules", "How Claude behaves: CLAUDE.md and .claude/rules/."),
         (PINK, "Checks", "tools/dev.sh: check, run, lint, budget. Proof, not promises."),
     ]
@@ -289,7 +289,7 @@ def inside():
     b.append(arrow(640, 626, 640, 664, SOFT, 3))
     svg("assets/docs/inside.svg", 1280, 860, "Inside the kit",
         "You say a few words to Claude Code, which reads the kit. The kit has skills (recipes your "
-        "words start, like resume and save-work), hooks (run on their own: the start card, the file "
+        "words start, like resume and save-work), hooks (run on their own: the start-up note, the file "
         "guard, lint, the stop check), rules (CLAUDE.md and .claude/rules/) and checks (tools/dev.sh). "
         "Everything it learns goes into your project's notes: plain files in git, on every computer.",
         "\n".join(b))

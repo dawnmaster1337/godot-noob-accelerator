@@ -18,11 +18,12 @@ and both versions show up in the skill list. Instead write the extra steps in
 | `.claude/godot-accel/trim-context.md` | after the stale-paths step |
 
 ```markdown
-- Run `tools/dev.sh export-docs` and commit the regenerated `docs/reference/abilities.md`.
 - If `data/levels/` changed, run `tools/dev.sh check levels` too.
+- Run `python3 tools/export_items.py` and commit the regenerated `docs/items.md`.
 ```
 
-*(An example. Plain steps, one per line; the skill quotes them.)* `project-audit` reports a
+*(An example: the second step is a script of your own. Plain steps, one per line; the skill
+quotes them.)* `project-audit` reports a
 project skill that shadows a kit skill.
 
 ## Keep `tools/dev.sh`
@@ -93,47 +94,19 @@ argument-hint: "[the enemy and where it appears]"
 
 Request: $ARGUMENTS
 
-Read: `docs/systems/combat.md`, the enemy list in `docs/canon/bible.md`.
+Read: `docs/systems/combat.md`.
 
 1. **Interview** (one question at a time, a recommendation each): concept, moves, where it appears.
    The user approves the concept before anything is built.
-2. **canon-check** the name and lines.
-3. **Data:** `resources/enemies/<id>.tres` (Resource, not code).
-4. **Place** it in its level; record it in the system page.
-5. **Art and sound:** a placeholder and a row in `docs/production/manifest.md`.
-6. **Run** a fight to a win and a loss; logs clean. Then `save-work`.
+2. **Data:** `resources/enemies/<id>.tres` (Resource, not code).
+3. **Place** it in its level; record it in the system page.
+4. **Art and sound:** a placeholder until the real one is found or made.
+5. **Run** a fight to a win and a loss; logs clean. Then `save-work`.
 ```
 
 *(This is an example. Your game's systems will differ.)*
 
-The pattern: interview → canon/consistency check → data → place → asset row → run → save.
-
-## A headless simulation against targets
-
-For tuning-heavy systems (combat, economy), a headless scene that plays the system with bots on
-fixed seeds and compares the numbers with targets recorded in a decision record pays off fast.
-Rule: never tune just to make a number pass; a changed target needs a new decision.
-
-## A "stamp" gate for things the user reviews
-
-When some output (art, audio, a build) must pass a check before the user sees it, have the check
-touch a stamp file (e.g. `.git/art-checked`) when it passes, and add a PreToolUse hook that refuses
-to send any file changed after the stamp. That turns "always run the checks first" from a promise
-into a rule.
-
-## Desktop notification when Claude needs you
-
-Add to `.claude/settings.json`:
-
-```json
-"hooks": {
-  "Notification": [
-    { "matcher": "permission_prompt|idle_prompt",
-      "hooks": [{ "type": "command",
-        "command": "notify-send 'Claude Code' 'Claude needs your input' 2>/dev/null || osascript -e 'display notification \"Claude needs your input\" with title \"Claude Code\"' 2>/dev/null || true" }] }
-  ]
-}
-```
+The pattern: interview, data, place, placeholder asset, run, save.
 
 ## A Godot editor MCP server
 
@@ -145,15 +118,37 @@ Run bootstrap with the server's name (or add later): it writes `.claude/rules/go
 ## Your own hooks
 
 If your project's settings already register a hook script with the same name as one of the kit's
-(`guard-paths.sh`, `gd-format-lint.sh`, `stop-check.sh`, `session-start.sh`, `prompt-reminder.sh`), the kit's copy
-stands down, so the same job never runs twice. To use the kit's instead, remove yours.
+(`guard-paths.sh`, `gd-format-lint.sh`, `stop-check.sh`, `session-start.sh`,
+`prompt-reminder.sh`), the kit's copy stands down, so the same job never runs twice. To use the
+kit's instead, remove yours. The sixth, `shell-stamp.sh`, only writes a time stamp before each
+shell command (so the lint hook can see what the command changed) and can't be replaced yet.
 
 ## Turn something off
 
-- A hook: disable the whole plugin for a project in `/plugin`, or register your own script of
-  the same name (above).
-- A skill: it only runs when asked or matched; rules you don't want can be deleted from
-  `.claude/rules/`.
+- **A rule:** delete or edit its file in `.claude/rules/`, and its line in CLAUDE.md "Hard rules"
+  if it has one.
+- **A hook:** there is no switch per hook yet. Replace one with your own script of the same name
+  (above), or disable the whole plugin for the project in `/plugin`.
+- **A skill:** it runs only when asked or matched; nothing to turn off.
+- **The asset search** (`godot-sourcing` and its connection to the 3D Asset Server): it is a
+  separate plugin; disable or uninstall it in `/plugin`, and the kit works without it.
+
+## Remove the kit
+
+1. Uninstall the plugin: `/plugin uninstall godot-accel@godot-accel` (and
+   `godot-sourcing@godot-accel`, if you added it).
+2. Turn off its git hooks: `git config --unset core.hooksPath`.
+3. Delete the `>>> godot-accel >>>` blocks from `.gitignore` and `.gitattributes`.
+4. In `.claude/settings.json`, remove what bootstrap merged in: compare it with the kit's
+   [suggested settings](../plugins/godot-accel/skills/bootstrap/templates/dot-claude/settings.suggested.json)
+   and delete their `permissions` entries, `"autoMemoryEnabled": false` and
+   `"worktree": {"baseRef": "head"}`.
+5. Want untyped GDScript back? Delete `gdscript/warnings/untyped_declaration=2` from
+   `project.godot`.
+
+The notes are plain files and stay useful without the kit: `CLAUDE.md`, `docs/`,
+`.claude/rules/` and `.claude/memory/`. Delete `tools/dev.sh`, `tests/smoke_check.*`,
+`.githooks/`, `gdlintrc` and `.claude/godot-accel/` if you don't want them.
 
 ## Testing changes
 
